@@ -27,6 +27,8 @@ const UNREACHABLE: ActionError = {
   message: "Não foi possível falar com o servidor da LuzIA. Tente novamente em instantes.",
 };
 
+const SAFE_PATH = /^(\/[A-Za-z0-9_-]+)+$/;
+
 function buildUrl(path: string, query?: Query): string {
   const url = new URL(`/api/v1${path}`, getEnv().BACKEND_API_URL);
   for (const [key, value] of Object.entries(query ?? {})) {
@@ -50,6 +52,8 @@ async function forwardedHeaders(): Promise<Record<string, string>> {
 
 /** Chamada à API que nunca lança: devolve `ActionResult` (para Server Actions e rotas). */
 export async function apiRequest<T>(path: string, request: ApiRequest = {}): Promise<ActionResult<T>> {
+  // Ids vindos do navegador entram no caminho: só segmentos simples (sem "..", barras ou query).
+  if (!SAFE_PATH.test(path)) return { ok: false, error: { code: "NOT_FOUND", message: "Registro não encontrado." } };
   const token = request.token === undefined ? await getSessionCookie() : request.token;
   const init: RequestInit = {
     method: request.method ?? "GET",
@@ -94,6 +98,15 @@ async function loginRedirect(): Promise<never> {
 export async function apiGet<T>(path: string, query?: Query): Promise<T> {
   const result = await apiRequest<T>(path, { query });
   if (result.ok) return result.data;
+  if (result.error.code === "UNAUTHENTICATED") return loginRedirect();
+  throw new AppError(result.error.code, result.error.message, result.error.fieldErrors);
+}
+
+/** Como `apiGet`, para telas de detalhe: 404 (inexistente ou fora do escopo) vira `null` e a página chama `notFound()`. */
+export async function apiGetOrNull<T>(path: string, query?: Query): Promise<T | null> {
+  const result = await apiRequest<T>(path, { query });
+  if (result.ok) return result.data;
+  if (result.error.code === "NOT_FOUND") return null;
   if (result.error.code === "UNAUTHENTICATED") return loginRedirect();
   throw new AppError(result.error.code, result.error.message, result.error.fieldErrors);
 }
