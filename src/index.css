@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/* Satoshi, a mesma fonte do site LuzaIA (empacotada pelo Vite) */
+@font-face { font-family: "Satoshi"; src: url("./assets/fonts/satoshi-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("./assets/fonts/satoshi-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("./assets/fonts/satoshi-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("./assets/fonts/satoshi-900.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+
+/* Tokens herdados do site LuzaIA (repositório LUZIA, src/index.css) */
+@theme {
+  --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --color-night: #06070c;
+  --color-panel: #0d0f17;
+  --color-panel-2: #12141e;
+  --color-card: #1b1f2d;
+  --color-ink: #f4f1ea;
+  --color-mute: #a3a6b4;
+  --color-faint: #8a8ea0;
+  --color-gold: #5fbf6e;       /* verde de destaque (nome mantido do site) */
+  --color-gold-deep: #2e6c35;  /* verde da marca */
+  --color-blue: #4c8dff;
+  --color-lilac: #a78bfa;
+  --color-teal: #3fd6bf;
+  --color-rose: #f28ab3;
+  --color-amber: #f5b14c;
+  --color-orange: #ff8a3d;
+  --color-red: #ff6b5e;
+  --color-line: rgb(244 241 234 / 0.1);
+  --color-line-soft: rgb(244 241 234 / 0.06);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+html { background: var(--color-night); color: var(--color-ink); -webkit-font-smoothing: antialiased; color-scheme: dark; }
+body { font-family: var(--font-sans); font-size: 15px; line-height: 1.55; overflow-x: hidden; }
+::selection { background: var(--color-gold); color: var(--color-night); }
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; border-radius: 8px; }
+* { min-width: 0; }
+
+/* fundo com o brilho verde do site */
+.glow { background:
+  radial-gradient(60% 50% at 85% -10%, rgb(95 191 110 / .10), transparent 70%),
+  radial-gradient(40% 40% at 0% 100%, rgb(76 141 255 / .05), transparent 70%),
+  var(--color-night); }
+
+.display { font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; }
+
+/* botões no formato pílula do site */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 700; font-size: 14px; white-space: nowrap; transition: transform .5s var(--ease-expo), background-color .3s var(--ease-quart), box-shadow .5s var(--ease-expo), border-color .3s; }
+.btn svg { width: 17px; height: 17px; }
+.btn-gold { background: var(--color-gold-deep); color: #fff; box-shadow: 0 10px 30px -14px rgb(46 108 53 / .9), inset 0 1px 0 rgb(255 255 255 / .14); }
+.btn-gold:hover { background: #37803f; transform: translateY(-1px); box-shadow: 0 14px 36px -14px rgb(95 191 110 / .85); }
+.btn-ghost { border: 1px solid rgb(244 241 234 / .16); color: var(--color-ink); }
+.btn-ghost:hover { border-color: rgb(244 241 234 / .36); background: rgb(244 241 234 / .04); }
+.btn-sm { min-height: 34px; padding: 0 14px; font-size: 13px; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .5; pointer-events: none; }
+
+/* superfícies (as janelas do site) */
+.panel { background: var(--color-panel); border: 1px solid rgb(255 255 255 / .07); border-radius: 18px; }
+.field { display: grid; gap: 6px; }
+.field > span { font-size: 12.5px; color: var(--color-faint); font-weight: 500; }
+.input { width: 100%; min-height: 42px; border: 1px solid rgb(255 255 255 / .1); border-radius: 10px; padding: 8px 12px; background: #0b0d14; font-size: 15px; color: var(--color-ink); transition: border-color .3s, box-shadow .3s; }
+.input::placeholder { color: #6d7184; }
+.input:focus { outline: none; border-color: rgb(95 191 110 / .7); box-shadow: 0 0 0 3px rgb(95 191 110 / .12); }
+select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23a3a6b4' stroke-width='1.6'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+/* tabela de listas */
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--color-faint); padding: 12px 16px; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
+.tbl td { padding: 13px 16px; border-bottom: 1px solid var(--color-line-soft); vertical-align: middle; }
+.tbl tbody tr { transition: background-color .2s; }
+.tbl tbody tr:hover { background: rgb(244 241 234 / .025); }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+@media (max-width: 720px) {
+  .tbl thead { display: none; }
+  .tbl tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid var(--color-line-soft); }
+  .tbl td { padding: 0; border: 0; }
+  .tbl td[data-hide-sm] { display: none; }
+}
+
+/* cartões do kanban (mesmo desenho do CRM simulado no site) */
+.k-col { background: #141722; border: 1px solid rgb(255 255 255 / .05); border-radius: 14px; }
+.k-card { background: var(--color-card); border: 1px solid rgb(255 255 255 / .06); border-radius: 12px; transition: border-color .25s, box-shadow .25s, transform .4s var(--ease-expo); }
+.k-card:hover { border-color: rgb(255 255 255 / .14); }
+.k-over { border-color: rgb(95 191 110 / .55) !important; background: rgb(95 191 110 / .05) !important; }
+
+.scroll-x { overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .12) transparent; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; } }
+[data-drawer]:focus-visible { outline: none; }
