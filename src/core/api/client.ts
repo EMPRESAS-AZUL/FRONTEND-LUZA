@@ -24,7 +24,7 @@ export type ApiRequest = {
 
 const UNREACHABLE: ActionError = {
   code: "INTERNAL",
-  message: "Não foi possível falar com o servidor da LuzIA. Tente novamente em instantes.",
+  message: "Não foi possível falar com o servidor da LuzaIA. Tente novamente em instantes.",
 };
 
 const SAFE_PATH = /^(\/[A-Za-z0-9_-]+)+$/;

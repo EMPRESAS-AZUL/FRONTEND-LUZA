@@ -35,7 +35,7 @@ export default async function AgentsPage({ searchParams }: PageProps<"/admin/age
     <>
       <PageHeader
         title="Catálogo de agentes"
-        description="As agentes de IA do Grupo Azul, espelhadas do cofre de conhecimento (cerebro-obsidian). A LuzIA só registra e organiza: não executa agentes nem altera regras."
+        description="As agentes de IA do Grupo Azul, espelhadas do cofre de conhecimento (cerebro-obsidian). A LuzaIA só registra e organiza: não executa agentes nem altera regras."
         breadcrumbs={[{ label: "Administração" }, { label: "Catálogo de agentes" }]}
         meta={
           lastSync ? (
@@ -128,7 +128,7 @@ export default async function AgentsPage({ searchParams }: PageProps<"/admin/age
       </Card>
       <p className="mt-3 text-xs text-ink-3">
         Fonte: mapa oficial e README da pasta agentes/ do cofre. O número de regras é o registrado no cofre; a fonte da
-        verdade das regras continua sendo o Métricas, que ainda não está conectado à LuzIA.
+        verdade das regras continua sendo o Métricas, que ainda não está conectado à LuzaIA.
       </p>
     </>
   );

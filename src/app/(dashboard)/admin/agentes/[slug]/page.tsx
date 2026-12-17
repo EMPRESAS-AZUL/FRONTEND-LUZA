@@ -128,7 +128,7 @@ export default async function AgentDetailPage({ params }: PageProps<"/admin/agen
                       <code className="font-mono text-xs">{agent.lastSync.sourceCommit.slice(0, 12)}</code>
                     ) : null,
                   },
-                  { label: "Execução", value: "Fora da LuzIA (WhatsApp/UAZAPI, Claude e Métricas). Não conectado." },
+                  { label: "Execução", value: "Fora da LuzaIA (WhatsApp/UAZAPI, Claude e Métricas). Não conectado." },
                 ]}
               />
             </CardContent>

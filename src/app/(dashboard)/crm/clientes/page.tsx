@@ -39,7 +39,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/crm/clie
     <>
       <PageHeader
         title="Clientes"
-        description="Pessoas físicas e jurídicas atendidas pela LuzIA."
+        description="Pessoas físicas e jurídicas atendidas pela LuzaIA."
         breadcrumbs={[{ label: "CRM" }, { label: "Clientes" }]}
         actions={
           can(auth.user, "clients:create") ? (

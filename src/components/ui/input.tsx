@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const controlClasses = cn(
-  "w-full rounded-md border border-line bg-panel px-3 text-sm text-ink",
+  "w-full rounded-lg border border-line bg-panel px-3 text-sm text-ink",
   "placeholder:text-ink-3 transition-colors",
   "hover:border-ink-3/60 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25",
   "disabled:cursor-not-allowed disabled:bg-panel-2 disabled:opacity-70",

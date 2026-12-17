@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Logo, LogoMark } from "@/components/brand/logo";
+import Image from "next/image";
+import { Logo } from "@/components/brand/logo";
 import { getCurrentUser, sanitizeNextPath } from "@/core/auth/current-user";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Entrar" };
+
+const TEAM = ["Lia", "Caio", "Nina", "Theo", "Vera", "Davi", "Carla"];
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
@@ -14,24 +17,43 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <div className="grid min-h-dvh bg-ground lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <aside className="relative hidden overflow-hidden bg-navy p-10 text-on-navy lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-center gap-2.5">
-          <LogoMark className="size-8" />
-          <span className="text-lg font-semibold tracking-tight">
-            Luz<span className="text-gold-mark">IA</span>
-          </span>
+      <aside data-theme="dark" className="relative hidden overflow-hidden border-r border-line bg-ground p-10 text-ink lg:flex lg:flex-col">
+        <Logo />
+        {/* Mascote da LuzaIA fundido ao fundo, como no site da marca. */}
+        <div className="flex min-h-0 flex-1 items-center justify-center py-6">
+          <Image
+            src="/brand/luzaia-center.webp"
+            alt=""
+            aria-hidden
+            width={420}
+            height={420}
+            priority
+            className="pointer-events-none h-auto max-h-full w-[min(420px,90%)] object-contain [mask-image:radial-gradient(closest-side,#000_62%,transparent_100%)]"
+          />
         </div>
-        <div className="relative z-10 max-w-md">
-          <p className="text-2xl leading-snug font-semibold tracking-tight">
-            Agentes de IA, CRM e atendimento para a sua empresa.
+        <div className="max-w-md">
+          <p className="text-[2rem] leading-[1.05] font-bold tracking-[-0.045em] text-balance">
+            Um time de agentes de IA trabalhando pela sua empresa.
           </p>
-          <p className="mt-3 text-sm leading-relaxed opacity-70">
-            As agentes da Azul treinadas com o conhecimento do seu negócio, junto com CRM, suporte e WhatsApp.
+          <p className="mt-3 text-sm leading-relaxed text-ink-2">
+            Agentes treinadas com o conhecimento do seu negócio, junto com CRM, suporte e WhatsApp.
           </p>
+          <ul className="mt-6 flex -space-x-2.5" aria-label="Time de agentes">
+            {TEAM.map((name) => (
+              <li key={name}>
+                <Image
+                  src={`/brand/agent-${name.toLowerCase()}.webp`}
+                  alt={name}
+                  title={name}
+                  width={40}
+                  height={40}
+                  className="size-10 rounded-full object-cover ring-2 ring-ground"
+                />
+              </li>
+            ))}
+          </ul>
         </div>
-        <p className="text-xs opacity-50">Acesso para empresas clientes e equipe Azul.</p>
-        <div aria-hidden className="pointer-events-none absolute -right-24 -bottom-24 size-80 rounded-full border border-on-navy/10" />
-        <div aria-hidden className="pointer-events-none absolute -right-8 -bottom-8 size-48 rounded-full border border-gold-mark/30" />
+        <p className="mt-8 text-xs text-ink-3">Acesso para empresas clientes e equipe Azul.</p>
       </aside>
 
       <main className="flex items-center justify-center p-6">
@@ -39,7 +61,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-ink">Entrar na plataforma</h1>
+          <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.04em] text-ink">Entrar na plataforma</h1>
           <p className="mt-1 text-sm text-ink-2">Use o e-mail e a senha que você recebeu.</p>
           <div className="mt-6 rounded-surface border border-line bg-panel p-5 shadow-surface">
             <LoginForm next={next} />

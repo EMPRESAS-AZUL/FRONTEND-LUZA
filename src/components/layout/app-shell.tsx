@@ -98,7 +98,7 @@ export function AppShell({
       <div className="flex h-dvh flex-col bg-ground">
         <header className="flex h-topbar shrink-0 items-center gap-1.5 px-2 md:gap-2 md:pr-3">
           <MobileNav modules={modules} />
-          <Link href="/" className="flex w-auto items-center rounded-md px-1.5 md:w-[calc(var(--spacing-rail)-8px)] md:justify-center md:px-0 lg:w-auto lg:justify-start lg:px-2" aria-label="LuzIA — início">
+          <Link href="/" className="flex w-auto items-center rounded-md px-1.5 md:w-[calc(var(--spacing-rail)-8px)] md:justify-center md:px-0 lg:w-auto lg:justify-start lg:px-2" aria-label="LuzaIA: início">
             <span className="md:hidden lg:inline">
               <Logo />
             </span>
@@ -128,7 +128,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="flex h-8 w-full max-w-md items-center gap-2 rounded-lg border border-line bg-panel px-2.5 text-sm text-ink-3 shadow-surface transition-colors hover:border-ink-3/40"
+              className="flex h-8 w-full max-w-md items-center gap-2 rounded-full border border-line bg-panel px-3 text-sm text-ink-3 shadow-surface transition-colors hover:border-ink-3/40"
               aria-label="Abrir busca global"
               aria-keyshortcuts="Control+K"
             >

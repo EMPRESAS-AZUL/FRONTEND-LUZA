@@ -34,8 +34,8 @@ export function ModuleRail({ modules }: { modules: NavModule[] }) {
             aria-label={label}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "relative flex size-10 items-center justify-center rounded-lg transition-colors",
-              isActive ? "bg-panel text-ink shadow-surface ring-1 ring-line" : "text-ink-2 hover:bg-panel/60 hover:text-ink",
+              "relative flex size-10 items-center justify-center rounded-xl transition-colors",
+              isActive ? "bg-gold-soft text-gold" : "text-ink-2 hover:bg-panel-2 hover:text-ink",
               planned && !isActive && "text-ink-3",
             )}
           >

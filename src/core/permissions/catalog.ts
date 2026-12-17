@@ -82,7 +82,7 @@ export const PERMISSIONS = {
   "roles:read": { module: "team", description: "Visualizar funções e permissões" },
   "roles:manage": { module: "team", description: "Criar funções e alterar permissões" },
 
-  // Agentes IA — catálogo interno (espelho do cofre; a LuzIA não executa agentes)
+  // Agentes IA — catálogo interno (espelho do cofre; a LuzaIA não executa agentes)
   "agents:read": { module: "agents", description: "Visualizar o catálogo interno de agentes (cofre), versões e integrações" },
   "agents:sync": {
     module: "agents",

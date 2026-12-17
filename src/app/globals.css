@@ -1,9 +1,13 @@
 @import "tailwindcss";
 
 /* =============================================================================
-   LuzIA — Design System
+   LuzaIA — Design System
+   Identidade da marca LuzaIA (site de referência admazulse-a11y/luzia):
+   fundo noite (#06070C), texto creme, verde da marca (#2E6C35) nos botões
+   principais e verde de destaque (#5FBF6E) em ícones, marcadores e foco.
    Todas as cores da interface vêm destes tokens. Componentes nunca usam cores
    literais: usam as classes semânticas (bg-panel, text-ink-2, border-line...).
+   Os nomes "navy" (ação principal) e "gold" (destaque) são históricos.
    Temas: data-theme="light" | "dark" | "system" no elemento <html>.
    Densidade: data-density="comfortable" | "compact".
    ========================================================================== */
@@ -12,75 +16,75 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --ground: #edf0f4;
+  --ground: #f2f1ec;
   --panel: #ffffff;
-  --panel-2: #f6f8fa;
+  --panel-2: #f7f6f2;
 
-  --line: #dde3ea;
-  --line-soft: #ebeef3;
+  --line: #e2e0d8;
+  --line-soft: #edebe5;
 
-  --ink: #0e273f;
-  --ink-2: #4b5c71;
-  --ink-3: #8593a6;
+  --ink: #11131a;
+  --ink-2: #4a4d5a;
+  --ink-3: #74778a;
 
-  --navy: #0e273f;
-  --navy-hover: #183a5b;
+  --navy: #2e6c35;
+  --navy-hover: #265a2c;
   --on-navy: #ffffff;
 
-  --gold: #a27539;
-  --gold-mark: #c69c6d;
-  --gold-soft: #f7f0e6;
+  --gold: #2e6c35;
+  --gold-mark: #4fae5f;
+  --gold-soft: #e8f3ea;
 
-  --success: #1b7f54;
-  --success-soft: #e6f3ec;
+  --success: #1f7a3a;
+  --success-soft: #e6f3ea;
   --warning: #8f6210;
   --warning-soft: #fbf1dc;
   --danger: #b4382f;
   --danger-soft: #f9e7e5;
-  --info: #2a60c0;
+  --info: #2a5fc0;
   --info-soft: #e7eefa;
   --on-accent: #ffffff;
 
-  --ring: #2a60c0;
-  --overlay: rgb(14 39 63 / 0.38);
-  --shadow-color: 14 39 63;
+  --ring: #2e6c35;
+  --overlay: rgb(6 7 12 / 0.4);
+  --shadow-color: 6 7 12;
 }
 
-/* Tema escuro — tokens equivalentes, contraste verificado para texto (AA). */
+/* Tema escuro — a cara da LuzaIA. Contraste verificado para texto (AA). */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --ground: #08121d;
-  --panel: #0f1c2b;
-  --panel-2: #132335;
+  --ground: #06070c;
+  --panel: #0d0f17;
+  --panel-2: #141722;
 
-  --line: #233a51;
-  --line-soft: #1a2d41;
+  --line: #222534;
+  --line-soft: #181b26;
 
-  --ink: #e8eef5;
-  --ink-2: #a8b6c7;
-  --ink-3: #74859a;
+  --ink: #f4f1ea;
+  --ink-2: #a3a6b4;
+  --ink-3: #8a8ea0;
 
-  --navy: #dbe5f0;
-  --navy-hover: #c4d3e3;
-  --on-navy: #0e273f;
+  --navy: #2e6c35;
+  --navy-hover: #37803f;
+  --on-navy: #ffffff;
 
-  --gold: #d1a873;
-  --gold-mark: #c69c6d;
-  --gold-soft: #2a2217;
+  --gold: #5fbf6e;
+  --gold-mark: #5fbf6e;
+  --gold-soft: #12241a;
 
-  --success: #4cc28d;
-  --success-soft: #0f2a1f;
+  --success: #5fbf6e;
+  --success-soft: #10241a;
   --warning: #e3b257;
-  --warning-soft: #2c2311;
-  --danger: #ef7a6f;
-  --danger-soft: #331816;
-  --info: #7aa6ee;
-  --info-soft: #14243f;
-  --on-accent: #0b1520;
+  --warning-soft: #2a2112;
+  --danger: #f87171;
+  --danger-soft: #2d1517;
+  --info: #7aa6ff;
+  --info-soft: #121c33;
+  --on-accent: #06070c;
 
-  --ring: #7aa6ee;
-  --overlay: rgb(2 8 15 / 0.6);
+  --ring: #5fbf6e;
+  --overlay: rgb(2 3 6 / 0.66);
   --shadow-color: 0 0 0;
 }
 
@@ -88,37 +92,37 @@
   [data-theme="system"] {
     color-scheme: dark;
 
-    --ground: #08121d;
-    --panel: #0f1c2b;
-    --panel-2: #132335;
+    --ground: #06070c;
+    --panel: #0d0f17;
+    --panel-2: #141722;
 
-    --line: #233a51;
-    --line-soft: #1a2d41;
+    --line: #222534;
+    --line-soft: #181b26;
 
-    --ink: #e8eef5;
-    --ink-2: #a8b6c7;
-    --ink-3: #74859a;
+    --ink: #f4f1ea;
+    --ink-2: #a3a6b4;
+    --ink-3: #8a8ea0;
 
-    --navy: #dbe5f0;
-    --navy-hover: #c4d3e3;
-    --on-navy: #0e273f;
+    --navy: #2e6c35;
+    --navy-hover: #37803f;
+    --on-navy: #ffffff;
 
-    --gold: #d1a873;
-    --gold-mark: #c69c6d;
-    --gold-soft: #2a2217;
+    --gold: #5fbf6e;
+    --gold-mark: #5fbf6e;
+    --gold-soft: #12241a;
 
-    --success: #4cc28d;
-    --success-soft: #0f2a1f;
+    --success: #5fbf6e;
+    --success-soft: #10241a;
     --warning: #e3b257;
-    --warning-soft: #2c2311;
-    --danger: #ef7a6f;
-    --danger-soft: #331816;
-    --info: #7aa6ee;
-    --info-soft: #14243f;
-  --on-accent: #0b1520;
+    --warning-soft: #2a2112;
+    --danger: #f87171;
+    --danger-soft: #2d1517;
+    --info: #7aa6ff;
+    --info-soft: #121c33;
+    --on-accent: #06070c;
 
-    --ring: #7aa6ee;
-    --overlay: rgb(2 8 15 / 0.6);
+    --ring: #5fbf6e;
+    --overlay: rgb(2 3 6 / 0.66);
     --shadow-color: 0 0 0;
   }
 }
@@ -166,7 +170,7 @@
   --color-ring: var(--ring);
   --color-overlay: var(--overlay);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
   --spacing-control: var(--control-h);
@@ -177,7 +181,7 @@
   --spacing-rail: 58px;
   --spacing-navpanel: 236px;
 
-  --radius-surface: 14px;
+  --radius-surface: 16px;
 
   --shadow-surface: 0 1px 2px rgb(var(--shadow-color) / 0.04), 0 1px 1px rgb(var(--shadow-color) / 0.03);
   --shadow-pop: 0 12px 32px -8px rgb(var(--shadow-color) / 0.22), 0 2px 6px rgb(var(--shadow-color) / 0.08);
@@ -242,14 +246,13 @@
     background: var(--ground);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
-    -webkit-font-smoothing: antialiased;
+        -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
-    background: var(--gold-soft);
-    color: var(--ink);
+    background: var(--gold-mark);
+    color: #06070c;
   }
 
   :focus-visible {

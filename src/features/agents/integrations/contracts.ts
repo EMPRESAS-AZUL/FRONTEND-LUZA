@@ -10,7 +10,7 @@ export type IntegrationPoint = {
   provider: string;
   /** Contrato que um adaptador precisa implementar. */
   contract: "AgentRegistrySource" | "AgentRuntimeSource" | "AgentRulesSource";
-  /** O que a LuzIA faz com a integração (sempre leitura nesta fase). */
+  /** O que a LuzaIA faz com a integração (sempre leitura nesta fase). */
   access: "Somente leitura";
   /** O que falta para conectar. */
   requirements: string[];
