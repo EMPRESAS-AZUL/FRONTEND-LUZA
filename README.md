@@ -22,7 +22,7 @@ Navegador ──(cookie HttpOnly)──▶ Frontend (Next.js, este repo) ──(
 |---|---|---|
 | 1 | Login, sessão, menu, busca (Ctrl+K), notificações, preferências, Início | Pronta |
 | 2 | CRM: Leads, clientes (contatos e endereços), Pipeline, oportunidades, atividades, anotações, histórico | Pronta |
-| 3 | Agentes, IA, suporte, WhatsApp | A fazer |
+| 3 | Agentes, IA (chat, base de conhecimento, créditos), suporte, WhatsApp | Pronta |
 | 4 | Administração, equipe, configurações, auditoria, primeiro acesso | A fazer |
 | 5 | Remover as telas antigas do BACKEND-LUZA | A fazer |
 
