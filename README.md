@@ -1,0 +1,54 @@
+# LuzIA — Frontend
+
+Telas da plataforma LuzIA (CRM + agentes de IA). Este projeto **não acessa banco de dados**:
+todos os dados vêm da API REST v1 do repositório **BACKEND-LUZA** (`/api/v1/...`).
+
+## Como funciona
+
+```
+Navegador ──(cookie HttpOnly)──▶ Frontend (Next.js, este repo) ──(Authorization: Bearer)──▶ BACKEND-LUZA /api/v1
+```
+
+- O login é validado pelo backend (limite de tentativas, auditoria, mensagem genérica). O token de
+  sessão fica só num cookie HttpOnly deste frontend; o navegador nunca fala com o backend.
+- Páginas (Server Components) leem com `apiGet()`; Server Actions gravam com `apiRequest()`
+  (`src/core/api/client.ts`). As respostas seguem `{ ok, data }` / `{ ok, error }`.
+- Permissões são verificadas no backend em toda chamada. No frontend elas só decidem o que mostrar.
+- Os enums do banco ficam em `src/core/domain/enums.ts`, copiados do backend (contrato de tipos).
+
+## Status da migração
+
+| Etapa | Telas | Situação |
+|---|---|---|
+| 1 | Login, sessão, menu, busca (Ctrl+K), notificações, preferências, Início | Pronta |
+| 2 | CRM: Leads, clientes, Pipeline, oportunidades, atividades | A fazer |
+| 3 | Agentes, IA, suporte, WhatsApp | A fazer |
+| 4 | Administração, equipe, configurações, auditoria, primeiro acesso | A fazer |
+| 5 | Remover as telas antigas do BACKEND-LUZA | A fazer |
+
+Telas ainda não migradas mostram "Em migração", sem dados simulados.
+
+## Como executar
+
+Requisitos: Node.js 20.19+ e o BACKEND-LUZA rodando (com a API v1).
+
+```bash
+npm install
+cp .env.example .env   # ajuste BACKEND_API_URL
+npm run dev            # http://localhost:3000
+```
+
+| Variável | Uso |
+|---|---|
+| `BACKEND_API_URL` | Endereço da API do backend, usado só no servidor do frontend. |
+| `APP_URL` | URL pública do frontend. Em `https://`, o cookie vira `Secure` com prefixo `__Host-`. |
+
+Em produção, o backend deve ficar com `TRUST_PROXY=true` **somente** se só o frontend puder
+alcançá-lo (rede interna), pois o frontend repassa o IP do usuário em `X-Forwarded-For`.
+
+## Scripts
+
+| Comando | Descrição |
+|---|---|
+| `npm run dev` / `npm run build` / `npm start` | Desenvolvimento, build e servidor de produção. |
+| `npm run lint` / `npm run typecheck` | ESLint e TypeScript. |
