@@ -1,33 +1,54 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Hourglass } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireUser } from "@/core/auth/current-user";
+import { can } from "@/core/permissions/access";
+import { OnboardingWizard } from "@/features/onboarding/components/onboarding-wizard";
+import { getOnboardingState } from "@/features/onboarding/queries";
+import { PasswordForm } from "@/features/team/components/password-form";
 
 export const metadata: Metadata = { title: "Boas-vindas" };
 
 /**
- * Primeiro acesso (troca de senha e Quiz). Ainda não migrado para o frontend separado
- * — chega na etapa de equipe e configurações. Até lá, a página informa o status real.
+ * Primeiro acesso. 1) troca da senha provisória; 2) nas empresas clientes, o quiz
+ * que alimenta a base de conhecimento. Só acontece uma vez: depois, vai direto ao painel.
  */
 export default async function WelcomePage() {
   const user = await requireUser();
-  if (!user.onboardingPending) redirect("/");
+  const isCustomer = user.organization.kind === "CUSTOMER";
+  const companyName = user.organization.tradeName ?? user.organization.name;
 
-  return (
-    <Card>
-      <CardContent className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-panel-2 text-ink-3 ring-1 ring-line-soft">
-          <Hourglass className="size-4" aria-hidden />
-        </span>
-        <div>
-          <h1 className="text-base font-semibold text-ink">Primeiro acesso em migração</h1>
-          <p className="mt-1 text-sm text-ink-2">
-            A troca da senha provisória{user.organization.kind === "CUSTOMER" ? " e o Quiz da empresa" : ""} ainda estão sendo
-            levados para o novo frontend. Por enquanto, conclua o primeiro acesso pelo endereço atual da plataforma.
-          </p>
-        </div>
-      </CardContent>
-    </Card>
-  );
+  if (user.mustChangePassword) {
+    return (
+      <>
+        <h1 className="text-xl font-semibold tracking-tight text-ink">Olá, {user.name.split(" ")[0]}! Vamos começar.</h1>
+        <p className="mt-1 text-sm text-ink-2">
+          Primeiro, troque a senha provisória que você recebeu por uma só sua.
+          {isCustomer ? " Depois, algumas perguntas rápidas sobre a sua empresa para configurar as agentes." : ""}
+        </p>
+        <Card className="mt-6">
+          <CardContent>
+            <PasswordForm mode="own" redirectTo="/boas-vindas" />
+          </CardContent>
+        </Card>
+      </>
+    );
+  }
+
+  if (!isCustomer || user.organization.onboardingCompletedAt) redirect("/");
+
+  if (!can(user, "onboarding:complete")) {
+    return (
+      <>
+        <h1 className="text-xl font-semibold tracking-tight text-ink">Quase lá</h1>
+        <p className="mt-2 text-sm text-ink-2">
+          O gestor da {companyName} ainda está concluindo a configuração inicial da plataforma. Assim que ele terminar, seu acesso
+          ao painel é liberado automaticamente.
+        </p>
+      </>
+    );
+  }
+
+  const state = await getOnboardingState();
+  return <OnboardingWizard companyName={companyName} initialAnswers={state.answers} initialStep={state.currentStep} />;
 }

@@ -44,3 +44,27 @@ export async function listOwnCreditOrders() {
     }[]
   >("/credits/orders");
 }
+
+export type AdminCreditOrder = {
+  id: string;
+  number: number;
+  packageName: string;
+  credits: number;
+  priceCents: number;
+  status: CreditOrderStatus;
+  createdAt: string;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  organization: { id: string; name: string; tradeName: string | null };
+  requestedBy: { name: string; email: string };
+  decidedBy: { name: string } | null;
+};
+
+/** Equipe Azul: pedidos de todas as empresas, todos os pacotes (inclusive inativos) e a regra de cobrança. */
+export async function getAdminCredits() {
+  return apiGet<{
+    orders: AdminCreditOrder[];
+    packages: { id: string; name: string; credits: number; priceCents: number; active: boolean }[];
+    policy: CreditOverview["policy"];
+  }>("/admin/credits");
+}

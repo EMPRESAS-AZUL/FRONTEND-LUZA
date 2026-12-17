@@ -15,3 +15,11 @@ export async function setAgentStatusAction(agentId: string, status: "ACTIVE" | "
 export async function setAgentWhatsappAction(agentId: string, enabled: boolean): Promise<ActionResult<null>> {
   return apiMutation(`/org-agents/${agentId}/whatsapp`, { body: { enabled }, revalidate: ["/whatsapp", "/agentes"], layout: true });
 }
+
+export async function contractAgentAction(organizationId: string, input: unknown): Promise<ActionResult<{ id: string }>> {
+  return apiMutation(`/admin/organizations/${organizationId}/agents`, {
+    body: input,
+    successMessage: "Agente contratada para a empresa.",
+    revalidate: [`/admin/clientes/${organizationId}`],
+  });
+}
