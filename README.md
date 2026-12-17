@@ -11,8 +11,8 @@ Navegador ──(cookie HttpOnly)──▶ Frontend (Next.js, este repo) ──(
 
 - O login é validado pelo backend (limite de tentativas, auditoria, mensagem genérica). O token de
   sessão fica só num cookie HttpOnly deste frontend; o navegador nunca fala com o backend.
-- Páginas (Server Components) leem com `apiGet()`; Server Actions gravam com `apiRequest()`
-  (`src/core/api/client.ts`). As respostas seguem `{ ok, data }` / `{ ok, error }`.
+- Páginas (Server Components) leem com `apiGet()` / `apiGetOrNull()`; Server Actions gravam com `apiMutation()`
+  (`src/core/api/`). As respostas seguem `{ ok, data }` / `{ ok, error }`.
 - Permissões são verificadas no backend em toda chamada. No frontend elas só decidem o que mostrar.
 - Os enums do banco ficam em `src/core/domain/enums.ts`, copiados do backend (contrato de tipos).
 
