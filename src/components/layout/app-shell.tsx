@@ -145,10 +145,10 @@ export function AppShell({
             <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto outline-none">
               <motion.div
                 key={pathname}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: EASE_OUT }}
-                className="mx-auto w-full max-w-[1560px] px-4 pt-4 pb-32 sm:px-6 md:px-8 md:pt-6 desk:px-10 desk:pt-8 desk:pb-10"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.35, ease: EASE_OUT }}
+                className="page-enter mx-auto w-full max-w-[1560px] px-4 pt-4 pb-32 sm:px-6 md:px-8 md:pt-6 desk:px-10 desk:pt-8 desk:pb-10"
               >
                 {children}
               </motion.div>

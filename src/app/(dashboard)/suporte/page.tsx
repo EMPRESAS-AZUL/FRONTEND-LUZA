@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FilterTabs } from "@/components/data/filter-tabs";
 import { LifeBuoy, Plus } from "lucide-react";
 import { Pagination } from "@/components/data/pagination";
 import { AccessDenied } from "@/components/feedback/access-denied";
@@ -16,7 +17,6 @@ import { listTickets } from "@/features/support/queries";
 import { slaState } from "@/features/support/sla";
 import { formatCode, formatDateTime, formatRelative } from "@/lib/format";
 import { PAGE_SIZE, buildHref, enumParam, pageParam, stringParam } from "@/lib/search-params";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Suporte" };
 
@@ -53,25 +53,16 @@ export default async function SupportPage({ searchParams }: PageProps<"/suporte"
           ) : null
         }
       />
-      <nav aria-label="Filtro de status" className="mb-3 flex flex-wrap gap-1.5">
-        {[{ key: "abertos", label: "Em aberto" }, ...TICKET_STATUS_VALUES.map((key) => ({ key, label: TICKET_STATUS[key].label })), { key: "todos", label: "Todos" }].map(
-          (filter) => {
-            const active = (status ?? "todos") === filter.key;
-            return (
-              <Link
-                key={filter.key}
-                href={buildHref("/suporte", params, { status: filter.key, pagina: undefined })}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-xs",
-                  active ? "border-navy bg-navy text-on-navy" : "bg-field text-ink-2 hover:bg-field-hover",
-                )}
-              >
-                {filter.label}
-              </Link>
-            );
-          },
+      <FilterTabs
+        label="Filtro de status"
+        items={[{ key: "abertos", label: "Em aberto" }, ...TICKET_STATUS_VALUES.map((key) => ({ key, label: TICKET_STATUS[key].label })), { key: "todos", label: "Todos" }].map(
+          (filter) => ({
+            ...filter,
+            href: buildHref("/suporte", params, { status: filter.key, pagina: undefined }),
+            active: (status ?? "todos") === filter.key,
+          }),
         )}
-      </nav>
+      />
       {items.length === 0 ? (
         <EmptyState icon={LifeBuoy} title="Nenhum chamado" description="Quando houver chamados neste filtro, eles aparecem aqui." />
       ) : (

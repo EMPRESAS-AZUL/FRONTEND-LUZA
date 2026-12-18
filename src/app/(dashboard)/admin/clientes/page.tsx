@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Plus } from "lucide-react";
+import { Building2, ClipboardList, Coins, LifeBuoy, Plus } from "lucide-react";
 import { Pagination } from "@/components/data/pagination";
+import { StatCard } from "@/components/data/stat-card";
 import { AccessDenied } from "@/components/feedback/access-denied";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHeader } from "@/components/feedback/page-header";
@@ -31,10 +32,10 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
   const [{ items, total }, overview] = await Promise.all([listCustomerOrganizations(filters), getPlatformOverview()]);
 
   const tiles = [
-    { label: "Empresas ativas", value: overview.customers },
-    { label: "Quiz pendente", value: overview.pendingOnboarding },
-    { label: "Pedidos de créditos", value: overview.pendingOrders, href: "/admin/creditos" },
-    { label: "Chamados em aberto", value: overview.openTickets, href: "/suporte" },
+    { label: "Empresas ativas", value: overview.customers, icon: <Building2 /> },
+    { label: "Quiz pendente", value: overview.pendingOnboarding, icon: <ClipboardList /> },
+    { label: "Pedidos de créditos", value: overview.pendingOrders, href: "/admin/creditos", icon: <Coins /> },
+    { label: "Chamados em aberto", value: overview.openTickets, href: "/suporte", icon: <LifeBuoy /> },
   ];
 
   return (
@@ -51,24 +52,10 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
           </Button>
         }
       />
-      <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((tile) => {
-          const body = (
-            <Card>
-              <CardContent>
-                <p className="text-xs text-ink-2">{tile.label}</p>
-                <p className="tabular text-2xl font-semibold text-ink">{tile.value}</p>
-              </CardContent>
-            </Card>
-          );
-          return tile.href ? (
-            <Link key={tile.label} href={tile.href}>
-              {body}
-            </Link>
-          ) : (
-            <div key={tile.label}>{body}</div>
-          );
-        })}
+      <section aria-label="Resumo" className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {tiles.map((tile) => (
+          <StatCard key={tile.label} label={tile.label} value={tile.value} href={tile.href} icon={tile.icon} />
+        ))}
       </section>
       <form className="mb-3 flex gap-2" action="/admin/clientes">
         <input

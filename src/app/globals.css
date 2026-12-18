@@ -341,3 +341,54 @@
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+/* Entrada das telas: os blocos de cada página sobem em cascata (mesma linguagem do Início).
+   A redução de movimento do sistema desliga a animação (regra global acima). */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.page-enter > * {
+  animation: rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.page-enter > :nth-child(2) { animation-delay: 60ms; }
+.page-enter > :nth-child(3) { animation-delay: 120ms; }
+.page-enter > :nth-child(4) { animation-delay: 180ms; }
+.page-enter > :nth-child(5) { animation-delay: 240ms; }
+.page-enter > :nth-child(n + 6) { animation-delay: 300ms; }
+
+/* Linhas de tabela e listas aparecem em sequência ao abrir a tela. */
+.rows-enter > tr,
+.rows-enter > li {
+  animation: rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rows-enter > :nth-child(2) { animation-delay: 30ms; }
+.rows-enter > :nth-child(3) { animation-delay: 60ms; }
+.rows-enter > :nth-child(4) { animation-delay: 90ms; }
+.rows-enter > :nth-child(5) { animation-delay: 120ms; }
+.rows-enter > :nth-child(6) { animation-delay: 150ms; }
+.rows-enter > :nth-child(7) { animation-delay: 180ms; }
+.rows-enter > :nth-child(n + 8) { animation-delay: 210ms; }
+
+/* Ícone dos estados vazios: flutua devagar. */
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.float-soft {
+  animation: float-soft 4.5s ease-in-out infinite;
+}

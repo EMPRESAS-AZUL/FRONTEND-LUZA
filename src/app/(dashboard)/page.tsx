@@ -15,6 +15,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { AccessDenied } from "@/components/feedback/access-denied";
+import { StatCard } from "@/components/data/stat-card";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { CountUp, Stagger, StaggerItem } from "@/components/motion/motion";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +26,7 @@ import { can } from "@/core/permissions/access";
 import { apiGet } from "@/core/api/client";
 import { OrganizationSummary } from "@/features/dashboard/organization-summary";
 import type { DashboardData } from "@/features/dashboard/types";
-import { ConversionGauge, KpiCard, StageColumns } from "@/features/dashboard/widgets";
+import { ConversionGauge, StageColumns } from "@/features/dashboard/widgets";
 import { ACTIVITY_TYPE, LEAD_STATUS } from "@/features/crm/shared/labels";
 import { APP_TIME_ZONE, formatCode, formatCurrency, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -151,7 +152,7 @@ export default async function DashboardPage() {
       <StaggerItem>
         <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {data.leads ? (
-            <KpiCard
+            <StatCard
               label="Leads em aberto"
               value={data.leads.open}
               hint={`${formatNumber(data.leads.last30)} recebidos nos últimos 30 dias`}
@@ -160,7 +161,7 @@ export default async function DashboardPage() {
             />
           ) : null}
           {data.deals ? (
-            <KpiCard
+            <StatCard
               label="Pipeline em aberto"
               value={data.deals.openValue}
               format="currency"
@@ -170,7 +171,7 @@ export default async function DashboardPage() {
             />
           ) : null}
           {data.deals ? (
-            <KpiCard
+            <StatCard
               label="Ganhos no mês"
               value={data.deals.wonMonthValue}
               format="currency"
@@ -180,13 +181,13 @@ export default async function DashboardPage() {
             />
           ) : null}
           {data.clients ? (
-            <KpiCard label="Clientes ativos" value={data.clients.active} hint="Pessoas físicas e jurídicas" href="/crm/clientes" icon={<UsersRound />} />
+            <StatCard label="Clientes ativos" value={data.clients.active} hint="Pessoas físicas e jurídicas" href="/crm/clientes" icon={<UsersRound />} />
           ) : null}
           {data.leads ? (
             data.leads.conversionRate === null ? (
-              <KpiCard label="Taxa de conversão de leads" display="—" hint="Sem leads registrados para calcular" icon={<Percent />} />
+              <StatCard label="Taxa de conversão de leads" display="—" hint="Sem leads registrados para calcular" icon={<Percent />} />
             ) : (
-              <KpiCard
+              <StatCard
                 label="Taxa de conversão de leads"
                 value={data.leads.conversionRate * 100}
                 format="percent"
@@ -196,7 +197,7 @@ export default async function DashboardPage() {
             )
           ) : null}
           {data.activities ? (
-            <KpiCard
+            <StatCard
               label="Minhas atividades atrasadas"
               value={data.activities.overdue}
               hint={`${formatNumber(data.activities.today)} vencem ainda hoje`}
