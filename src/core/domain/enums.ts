@@ -254,3 +254,64 @@ export const WhatsAppStatus = {
 } as const
 
 export type WhatsAppStatus = (typeof WhatsAppStatus)[keyof typeof WhatsAppStatus]
+
+
+export const ConversationChannel = {
+  WHATSAPP: 'WHATSAPP'
+} as const
+
+export type ConversationChannel = (typeof ConversationChannel)[keyof typeof ConversationChannel]
+
+
+export const ConversationStatus = {
+  OPEN: 'OPEN',
+  WAITING_HUMAN: 'WAITING_HUMAN',
+  CLOSED: 'CLOSED'
+} as const
+
+export type ConversationStatus = (typeof ConversationStatus)[keyof typeof ConversationStatus]
+
+
+export const ConversationHandler = {
+  AGENT: 'AGENT',
+  HUMAN: 'HUMAN'
+} as const
+
+export type ConversationHandler = (typeof ConversationHandler)[keyof typeof ConversationHandler]
+
+
+export const ConversationMessageAuthor = {
+  CONTACT: 'CONTACT',
+  AGENT: 'AGENT',
+  HUMAN: 'HUMAN',
+  SYSTEM: 'SYSTEM'
+} as const
+
+export type ConversationMessageAuthor = (typeof ConversationMessageAuthor)[keyof typeof ConversationMessageAuthor]
+
+
+export const MessageDeliveryStatus = {
+  RECEIVED: 'RECEIVED',
+  PENDING: 'PENDING',
+  SENT: 'SENT',
+  DELIVERED: 'DELIVERED',
+  READ: 'READ',
+  FAILED: 'FAILED'
+} as const
+
+export type MessageDeliveryStatus = (typeof MessageDeliveryStatus)[keyof typeof MessageDeliveryStatus]
+
+
+export const AgentEventType = {
+  CONVERSATION_STARTED: 'CONVERSATION_STARTED',
+  CONVERSATION_CLOSED: 'CONVERSATION_CLOSED',
+  HANDOFF_REQUESTED: 'HANDOFF_REQUESTED',
+  HUMAN_TOOK_OVER: 'HUMAN_TOOK_OVER',
+  RETURNED_TO_AGENT: 'RETURNED_TO_AGENT',
+  LEAD_CREATED: 'LEAD_CREATED',
+  ACTIVITY_SCHEDULED: 'ACTIVITY_SCHEDULED',
+  ERROR: 'ERROR',
+  NOTE: 'NOTE'
+} as const
+
+export type AgentEventType = (typeof AgentEventType)[keyof typeof AgentEventType]

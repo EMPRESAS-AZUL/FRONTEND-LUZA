@@ -9,6 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
 import { authorizePage } from "@/core/auth/current-user";
 import { can } from "@/core/permissions/access";
+import { RuntimeKeyCard } from "@/features/agent-center/components/runtime-key-card";
+import { getRuntimeKeyStatus } from "@/features/agent-center/queries";
 import { CREDIT_TX_TYPE } from "@/features/credits/labels";
 import { ORG_AGENT_STATUS } from "@/features/org-agents/labels";
 import { setCustomerOrganizationStatusAction, setCustomerUserStatusAction } from "@/features/organizations/actions";
@@ -33,7 +35,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/cliente
   const { user } = auth;
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const data = await getCustomerOrganization(id);
+  const [data, runtimeKey] = await Promise.all([getCustomerOrganization(id), getRuntimeKeyStatus(id)]);
   if (!data) notFound();
   const { organization: org, contractable } = data;
   const name = org.tradeName ?? org.name;
@@ -143,6 +145,20 @@ export default async function CustomerPage({ params }: PageProps<"/admin/cliente
               <p className="text-sm text-ink-3">Nenhuma agente contratada.</p>
             )}
             <ContractAgentForm organizationId={org.id} agents={contractable} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Runtime das agentes</CardTitle>
+              <CardDescription>
+                Chave que o serviço das agentes usa para gravar as conversas do WhatsApp na Central de agentes desta empresa.
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <RuntimeKeyCard organizationId={org.id} status={runtimeKey} />
           </CardContent>
         </Card>
 

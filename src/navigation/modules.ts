@@ -17,6 +17,7 @@ import {
   MessageSquarePlus,
   MessagesSquare,
   Plug,
+  RadioTower,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -69,7 +70,7 @@ export type NavModule = {
 };
 
 /**
- * Barra lateral: os clientes veem somente Início, CRM, Agentes, Suporte, IA e WhatsApp.
+ * Barra lateral: os clientes veem somente Início, CRM, Central, Agentes, Suporte, IA e WhatsApp.
  * "Administração" reúne as áreas internas da equipe Azul e só aparece para quem tem
  * permissões internas (usuários de empresas clientes nunca as recebem).
  */
@@ -100,6 +101,34 @@ export const NAV_MODULES: NavModule[] = [
           { href: "/crm/clientes", label: "Clientes", icon: Contact, permission: "clients:read", status: "available", keywords: ["empresas", "pf", "pj", "contas"] },
           { href: "/crm/oportunidades", label: "Oportunidades", icon: Users, permission: "deals:read", status: "available", keywords: ["negócios", "deals"] },
           { href: "/crm/atividades", label: "Atividades", icon: CalendarCheck, permission: "activities:read", status: "available", keywords: ["tarefas", "ligações", "reuniões", "follow-up"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "central",
+    label: "Central",
+    icon: RadioTower,
+    match: ["/central"],
+    groups: [
+      {
+        items: [
+          {
+            href: "/central",
+            label: "Central de agentes",
+            icon: RadioTower,
+            permission: "agent_center:read",
+            status: "available",
+            keywords: ["central", "agentes", "atividade", "monitorar", "acompanhar", "whatsapp"],
+          },
+          {
+            href: "/central/conversas",
+            label: "Conversas",
+            icon: MessagesSquare,
+            permission: "agent_center:read",
+            status: "available",
+            keywords: ["whatsapp", "conversas", "atendimento", "assumir", "inbox", "mensagens"],
+          },
         ],
       },
     ],
