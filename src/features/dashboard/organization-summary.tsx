@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Lift, StaggerItem } from "@/components/motion/motion";
 import type { OrganizationSummaryData } from "./types";
 
 const WHATSAPP_LABEL = {
@@ -22,16 +23,20 @@ export function OrganizationSummary({ summary }: { summary: OrganizationSummaryD
   if (tiles.length === 0) return null;
 
   return (
-    <section aria-label="Sua empresa" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
-      {tiles.map((tile) => (
-        <Link key={tile.label} href={tile.href} className="block rounded-surface hover:[&>div]:border-ink-3/40">
-          <div className="flex h-full flex-col gap-1 rounded-surface border border-line bg-panel p-4 shadow-surface transition-colors">
-            <p className="text-xs font-medium text-ink-2">{tile.label}</p>
-            <p className="tabular text-lg font-semibold tracking-tight text-ink">{tile.value}</p>
-            {tile.hint ? <p className="text-xs text-ink-3">{tile.hint}</p> : null}
-          </div>
-        </Link>
-      ))}
-    </section>
+    <StaggerItem>
+      <section aria-label="Sua empresa" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+        {tiles.map((tile) => (
+          <Lift key={tile.label}>
+            <Link href={tile.href} className="block h-full rounded-surface">
+              <div className="flex h-full flex-col gap-1 rounded-surface bg-panel p-4 shadow-surface transition-shadow duration-300 hover:shadow-lift">
+                <p className="text-xs font-medium text-ink-2">{tile.label}</p>
+                <p className="tabular text-lg font-semibold tracking-tight text-ink">{tile.value}</p>
+                {tile.hint ? <p className="text-xs text-ink-3">{tile.hint}</p> : null}
+              </div>
+            </Link>
+          </Lift>
+        ))}
+      </section>
+    </StaggerItem>
   );
 }

@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Desktop com mouse: a barra lateral aparece quando o ponteiro chega à borda esquerda.
+   Celulares e tablets (toque) usam topo, barra inferior e menu em gaveta. */
+@custom-variant desk (@media (min-width: 64rem) and (hover: hover) and (pointer: fine));
+
 /* =============================================================================
    LuzaIA — Design System
    Identidade da marca LuzaIA (site de referência admazulse-a11y/luzia):
@@ -104,7 +108,6 @@
     --panel: #0d0f17;
     --panel-2: #141722;
     --raised: #1b1f2d;
-  --raised: #1b1f2d;
 
     --line: transparent;
     --line-soft: transparent;
@@ -187,6 +190,7 @@
 
   --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-accent: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
 
   --spacing-control: var(--control-h);
   --spacing-control-sm: var(--control-h-sm);
@@ -196,9 +200,10 @@
   --spacing-rail: 58px;
   --spacing-navpanel: 236px;
 
-  --radius-surface: 16px;
+  --radius-surface: 22px;
 
   --shadow-surface: 0 1px 2px rgb(var(--shadow-color) / 0.04), 0 1px 1px rgb(var(--shadow-color) / 0.03);
+  --shadow-lift: 0 18px 40px -18px rgb(var(--shadow-color) / 0.28), 0 4px 10px -4px rgb(var(--shadow-color) / 0.08);
   --shadow-pop: 0 12px 32px -8px rgb(var(--shadow-color) / 0.22), 0 2px 6px rgb(var(--shadow-color) / 0.08);
 
   --animate-fade-in: fade-in 140ms ease-out;
@@ -310,4 +315,29 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink-3);
+}
+
+/* Fundo da área de conteúdo: brilho verde suave da marca (como no vídeo de referência). */
+.app-backdrop {
+  background:
+    radial-gradient(1200px 520px at 0% -10%, color-mix(in oklab, var(--gold-mark) 10%, transparent), transparent 70%),
+    radial-gradient(900px 480px at 100% 0%, color-mix(in oklab, var(--warning) 7%, transparent), transparent 70%),
+    var(--ground);
+}
+
+/* Banner de destaque (Início): verde profundo da marca, com texto claro nos dois temas. */
+.hero-surface {
+  background:
+    radial-gradient(520px 260px at 88% 0%, rgb(95 191 110 / 0.28), transparent 70%),
+    radial-gradient(420px 220px at 10% 120%, rgb(95 191 110 / 0.16), transparent 70%),
+    linear-gradient(135deg, #0a1f14 0%, #0f2c1c 48%, #16402a 100%);
+  color: #f4f1ea;
+}
+
+/* Barras de rolagem discretas. */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

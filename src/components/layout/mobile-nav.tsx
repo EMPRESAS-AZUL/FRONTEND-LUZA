@@ -11,9 +11,22 @@ import { cn } from "@/lib/utils";
 import { findActiveModule, type NavModule } from "@/navigation/modules";
 import { NavLinks } from "./nav-panel";
 
-/** Navegação completa em gaveta para telas pequenas. */
-export function MobileNav({ modules }: { modules: NavModule[] }) {
-  const [open, setOpen] = useState(false);
+/**
+ * Navegação completa em gaveta para celulares e tablets. Pode ser controlada pelo shell
+ * (a barra inferior abre a mesma gaveta pelo botão "Menu").
+ */
+export function MobileNav({
+  modules,
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  modules: NavModule[];
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = onOpenChange ?? setUncontrolledOpen;
   const pathname = usePathname();
   const active = findActiveModule(modules, pathname);
   const [expanded, setExpanded] = useState<string | undefined>(active?.id);
@@ -21,7 +34,7 @@ export function MobileNav({ modules }: { modules: NavModule[] }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon-sm" className="md:hidden" aria-label="Abrir menu de navegação">
+        <Button variant="ghost" size="icon-sm" className="desk:hidden" aria-label="Abrir menu de navegação">
           <Menu />
         </Button>
       </SheetTrigger>
