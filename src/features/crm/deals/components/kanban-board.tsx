@@ -92,7 +92,13 @@ function DealCardView({ deal, now, dragging = false, withActions = false }: { de
   const counterpart = deal.client?.name ?? deal.lead?.name;
   const daysInStage = Math.floor((now - new Date(deal.stageEnteredAt).getTime()) / DAY_MS);
   return (
-    <div className={cn("rounded-xl border border-line bg-raised p-3.5 shadow-xs", dragging && "shadow-pop")}>
+    <div
+      className={cn(
+        "rounded-2xl bg-panel p-3.5 shadow-surface transition-[transform,box-shadow] duration-200 motion-reduce:transition-none",
+        "desk:group-hover:-translate-y-0.5 desk:group-hover:shadow-lift",
+        dragging && "rotate-[1.5deg] shadow-pop",
+      )}
+    >
       <p className={cn("truncate text-xs text-ink-3", withActions && "pr-16")}>
         {formatCode("OP", deal.number)}
         {deal.lead && !deal.client ? " · lead" : ""}
@@ -114,17 +120,19 @@ function DealCardView({ deal, now, dragging = false, withActions = false }: { de
           <span className="text-xs text-ink-3">Sem responsável</span>
         )}
       </div>
-      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line-soft pt-2.5 text-xs text-ink-3">
+      <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-2">
         {deal.expectedCloseDate ? (
-          <span className="inline-flex items-center gap-1.5" title={`Previsão de fechamento: ${formatDateOnly(deal.expectedCloseDate)}`}>
-            <CalendarDays className="size-3.5" aria-hidden /> {formatShortDate(deal.expectedCloseDate)}
+          <span className="inline-flex items-center gap-1 rounded-full bg-field px-2 py-0.5" title={`Previsão de fechamento: ${formatDateOnly(deal.expectedCloseDate)}`}>
+            <CalendarDays className="size-3" aria-hidden /> {formatShortDate(deal.expectedCloseDate)}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5">
-            <CalendarDays className="size-3.5" aria-hidden /> Sem previsão
+          <span className="inline-flex items-center gap-1 rounded-full bg-field px-2 py-0.5 text-ink-3">
+            <CalendarDays className="size-3" aria-hidden /> Sem previsão
           </span>
         )}
-        {daysInStage >= 1 ? <span>{daysInStage === 1 ? "1 dia na etapa" : `${daysInStage} dias na etapa`}</span> : <span>Entrou hoje</span>}
+        <span className="rounded-full bg-field px-2 py-0.5">
+          {daysInStage >= 1 ? (daysInStage === 1 ? "1 dia na etapa" : `${daysInStage} dias na etapa`) : "Entrou hoje"}
+        </span>
       </p>
     </div>
   );
@@ -196,8 +204,8 @@ function ColumnBody({ column, children }: { column: KanbanColumn; children: Reac
       ref={setNodeRef}
       aria-label={`Oportunidades em ${column.name}`}
       className={cn(
-        "flex min-h-24 flex-1 flex-col gap-2.5 overflow-y-auto p-2.5 transition-colors motion-reduce:transition-none",
-        isOver && "bg-gold-soft/60",
+        "rows-enter flex min-h-24 flex-1 flex-col gap-2.5 overflow-y-auto rounded-b-[24px] p-2.5 transition-colors motion-reduce:transition-none",
+        isOver && "bg-gold-soft/70",
       )}
     >
       {children}
@@ -367,7 +375,8 @@ export function KanbanBoard({ columns, canMove, closedDays, now }: { columns: Ka
           },
         }}
       >
-        <div className="flex gap-4 overflow-x-auto pb-2">
+        {/* No celular e no tablet as colunas encaixam ao rolar na horizontal. */}
+        <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:gap-4 sm:px-6 md:-mx-8 md:scroll-px-8 md:px-8 desk:mx-0 desk:snap-none desk:px-0">
           {columns.map((column) => {
             const ids = items[column.id] ?? [];
             const total = ids.reduce((sum, id) => sum + (deals.get(id)?.value ?? 0), 0);
@@ -375,13 +384,13 @@ export function KanbanBoard({ columns, canMove, closedDays, now }: { columns: Ka
               <section
                 key={column.id}
                 aria-labelledby={`coluna-${column.id}`}
-                className="flex max-h-[calc(100dvh-14rem)] w-[284px] shrink-0 flex-col rounded-surface border border-line bg-panel-2"
+                className="flex max-h-[calc(100dvh-14rem)] w-[min(284px,82vw)] shrink-0 snap-start flex-col rounded-[24px] bg-panel-2"
               >
                 <header className="px-3.5 pt-3.5 pb-2">
                   <h2 id={`coluna-${column.id}`} className="flex items-center gap-2 text-[15px] font-bold tracking-[-0.01em] text-ink">
                     <span aria-hidden className={cn("size-2 shrink-0 rounded-full", stageDotClass(column.color))} />
                     <span className="truncate">{column.name}</span>
-                    <span className="ml-auto inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-raised text-xs font-medium text-ink-2 tabular-nums ring-1 ring-line">
+                    <span className="ml-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-panel px-1.5 text-xs font-medium text-ink-2 tabular-nums shadow-surface">
                       {ids.length}
                     </span>
                   </h2>
@@ -390,9 +399,9 @@ export function KanbanBoard({ columns, canMove, closedDays, now }: { columns: Ka
                     <span>{column.kind === "OPEN" ? `${column.probability}%` : `últimos ${closedDays} dias`}</span>
                   </p>
                   {/* Linha da etapa: preenchida até a probabilidade de fechamento. */}
-                  <div aria-hidden className="mt-2.5 h-0.5 overflow-hidden rounded-full bg-field">
+                  <div aria-hidden className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-field">
                     <div
-                      className={cn("h-full rounded-full", stageDotClass(column.color))}
+                      className={cn("h-full rounded-full transition-[width] duration-700 ease-out", stageDotClass(column.color))}
                       style={{ width: `${column.kind === "OPEN" ? Math.max(column.probability, 4) : 100}%` }}
                     />
                   </div>
@@ -400,7 +409,7 @@ export function KanbanBoard({ columns, canMove, closedDays, now }: { columns: Ka
                 <SortableContext id={column.id} items={ids} strategy={verticalListSortingStrategy}>
                   <ColumnBody column={column}>
                     {ids.length === 0 ? (
-                      <li className="rounded-xl border border-dashed border-line px-3 py-5 text-center text-xs text-ink-3">Nenhuma oportunidade</li>
+                      <li className="rounded-2xl bg-panel/60 px-3 py-6 text-center text-xs text-ink-3">Nenhuma oportunidade</li>
                     ) : null}
                     {ids.map((id) => {
                       const deal = deals.get(id);

@@ -1,6 +1,7 @@
 import { History } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { formatDateTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { TimelineEvent } from "../../types";
 
 /** Histórico do registro, montado a partir da trilha de auditoria (somente leitura). */
@@ -9,13 +10,16 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
     return <EmptyState compact icon={History} title="Sem histórico" description="Nenhum evento registrado ainda." />;
   }
   return (
-    <ol className="relative flex flex-col gap-4 px-5 py-4">
+    <ol className="rows-enter relative flex flex-col gap-4 px-5 py-4 before:absolute before:top-6 before:bottom-6 before:left-[25px] before:w-0.5 before:rounded-full before:bg-field">
       {events.map((event, index) => (
         <li key={event.id} className="relative flex gap-3">
-          {index < events.length - 1 ? (
-            <span aria-hidden className="absolute top-3 left-[3px] h-[calc(100%+0.5rem)] w-px bg-line" />
-          ) : null}
-          <span aria-hidden className="relative mt-1.5 size-[7px] shrink-0 rounded-full bg-gold-mark" />
+          <span
+            aria-hidden
+            className={cn(
+              "relative z-10 mt-1 size-3 shrink-0 rounded-full ring-4 ring-panel",
+              index === 0 ? "bg-navy shadow-[0_0_12px_var(--gold-mark)]" : "bg-gold-mark/60",
+            )}
+          />
           <div className="min-w-0">
             <p className="text-sm text-ink">{event.summary}</p>
             <p className="mt-0.5 text-xs text-ink-3">

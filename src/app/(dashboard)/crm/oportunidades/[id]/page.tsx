@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, XCircle } from "lucide-react";
+import { CountUp } from "@/components/motion/motion";
 import { DetailList } from "@/components/data/detail-list";
 import { AccessDenied } from "@/components/feedback/access-denied";
 import { PageHeader } from "@/components/feedback/page-header";
@@ -62,13 +63,13 @@ export default async function DealDetailPage({ params }: PageProps<"/crm/oportun
       />
 
       {deal.status === "WON" ? (
-        <div className="mb-4 flex items-center gap-3 rounded-surface border border-success/30 bg-success/5 px-4 py-3 text-sm text-ink-2">
+        <div className="mb-4 flex items-center gap-3 rounded-2xl bg-success-soft px-4 py-3 text-sm text-ink-2">
           <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
           Ganha em {formatDateTime(deal.closedAt)}.
         </div>
       ) : null}
       {deal.status === "LOST" ? (
-        <div className="mb-4 flex items-start gap-3 rounded-surface border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-ink-2">
+        <div className="mb-4 flex items-start gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-ink-2">
           <XCircle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
           <p>
             Perdida em {formatDateTime(deal.closedAt)}.{deal.lostReason ? <> Motivo: {deal.lostReason}</> : null}
@@ -118,6 +119,21 @@ export default async function DealDetailPage({ params }: PageProps<"/crm/oportun
         </div>
 
         <aside className="flex min-w-0 flex-col gap-4">
+          {/* Valor em destaque, no painel verde do Início. */}
+          <section className="hero-surface rounded-surface p-5 shadow-surface">
+            <p className="text-xs text-white/65">Valor estimado</p>
+            <CountUp value={value} format="currency" className="mt-1 block text-[1.75rem] leading-tight font-semibold text-white" />
+            <div className="mt-4 flex items-center justify-between text-xs text-white/70">
+              <span>Probabilidade</span>
+              <span className="tabular font-medium text-white">{deal.probability}%</span>
+            </div>
+            <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-[linear-gradient(90deg,#5fbf6e,#a7e3b0)]" style={{ width: `${Math.max(deal.probability, 2)}%` }} />
+            </div>
+            <p className="mt-3 text-xs text-white/70">
+              Valor ponderado <span className="font-medium text-[#a7e3b0] tabular">{formatCurrency((value * deal.probability) / 100)}</span>
+            </p>
+          </section>
           <Card>
             <CardHeader>
               <CardTitle>Resumo</CardTitle>
@@ -138,7 +154,6 @@ export default async function DealDetailPage({ params }: PageProps<"/crm/oportun
                     ) : null,
                   },
                   { label: "Etapa", value: `${deal.stage.name} · desde ${formatDateTime(deal.stageEnteredAt)}` },
-                  { label: "Valor ponderado", value: `${formatCurrency((value * deal.probability) / 100)} (${deal.probability}%)` },
                   { label: "Responsável", value: deal.owner?.name ?? "Sem responsável" },
                   { label: "Criada por", value: `${deal.createdBy.name} em ${formatDateOnly(deal.createdAt)}` },
                 ]}
@@ -149,10 +164,22 @@ export default async function DealDetailPage({ params }: PageProps<"/crm/oportun
             <CardHeader>
               <CardTitle>Movimentação no pipeline</CardTitle>
             </CardHeader>
-            <ol className="flex flex-col gap-3 px-5 py-4 text-sm">
+            <ol className="rows-enter flex flex-col gap-3 px-5 py-4 text-sm">
               {deal.stageChanges.map((change) => (
                 <li key={change.id}>
-                  <p className="text-ink">{change.fromStage ? `${change.fromStage.name} → ${change.toStage.name}` : `Entrada em ${change.toStage.name}`}</p>
+                  <p className="flex flex-wrap items-center gap-1.5 text-ink">
+                    {change.fromStage ? (
+                      <>
+                        <span className="rounded-full bg-field px-2.5 py-0.5 text-xs text-ink-2">{change.fromStage.name}</span>
+                        <ArrowRight className="size-3.5 text-ink-3" aria-hidden />
+                        <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-medium text-gold">{change.toStage.name}</span>
+                      </>
+                    ) : (
+                      <>
+                        Entrada em <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-medium text-gold">{change.toStage.name}</span>
+                      </>
+                    )}
+                  </p>
                   <p className="text-xs text-ink-3">
                     {change.changedBy?.name ?? "Sistema"} · {formatDateTime(change.changedAt)}
                   </p>
