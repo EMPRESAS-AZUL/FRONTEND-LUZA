@@ -41,7 +41,7 @@ function OptionCard({
     <label
       className={cn(
         "flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors",
-        checked ? "border-ink-3/60 bg-panel-2" : "border-line hover:bg-panel-2/60",
+        checked ? "bg-field-hover" : "bg-field/50 hover:bg-field",
       )}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
@@ -52,7 +52,7 @@ function OptionCard({
       </span>
       <span
         aria-hidden
-        className={cn("ml-auto mt-1 size-3 shrink-0 rounded-full border", checked ? "border-navy bg-navy" : "border-line")}
+        className={cn("ml-auto mt-1 size-3 shrink-0 rounded-full border", checked ? "bg-navy" : "bg-field-hover")}
       />
     </label>
   );

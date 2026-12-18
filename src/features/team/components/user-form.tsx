@@ -93,7 +93,7 @@ export function UserForm({ mode, userId, defaults, roles, departments, canGrantS
             return (
               <label
                 key={role.id}
-                className="flex cursor-pointer items-start gap-2.5 rounded-md border border-line p-2.5 has-[:checked]:border-ink-3/50 has-[:checked]:bg-panel-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
+                className="flex cursor-pointer items-start gap-2.5 rounded-md border border-line p-2.5 bg-field/50 has-[:checked]:bg-field-hover has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
               >
                 <input
                   type="checkbox"

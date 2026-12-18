@@ -75,7 +75,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
           name="q"
           defaultValue={filters.q ?? ""}
           placeholder="Buscar por nome ou documento"
-          className="h-9 w-full max-w-sm rounded-control border border-line bg-panel px-3 text-sm"
+          className="h-9 w-full max-w-sm rounded-control bg-field px-3 text-sm"
         />
         <Button type="submit">Buscar</Button>
       </form>

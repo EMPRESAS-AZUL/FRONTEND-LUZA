@@ -61,7 +61,7 @@ export function SearchFilter({ placeholder = "Buscar…", param = "q", grow = fa
         onChange={(event) => setValue(event.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-control w-full rounded-full border border-line bg-panel pr-16 pl-10 text-sm text-ink placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-offset-0"
+        className="h-control w-full rounded-full bg-field pr-16 pl-10 text-sm text-ink placeholder:text-ink-3 transition-[background-color,box-shadow] hover:bg-field-hover focus-visible:bg-field-hover focus-visible:outline-none focus-visible:shadow-[0_0_18px_-4px_var(--ring)]"
       />
       <span className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1">
         {pending ? <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label="Atualizando" /> : null}

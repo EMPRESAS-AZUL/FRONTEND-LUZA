@@ -77,7 +77,7 @@ function ActivityRow({
         onClick={() => changeStatus(done ? "PENDING" : "DONE")}
         className={cn(
           "mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed",
-          done ? "border-success bg-success text-on-accent" : "border-ink-3/60 hover:border-ink-2",
+          done ? "border-success bg-success text-on-accent" : "bg-field hover:bg-field-hover",
         )}
       >
         {done ? <Check className="size-3" aria-hidden /> : null}

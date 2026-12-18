@@ -70,11 +70,11 @@ const formatShortDate = (value: string) => shortDate.format(new Date(value)).rep
 
 /** Cores dos avatares de responsável: cada pessoa fica sempre com a mesma. */
 const OWNER_TONES = [
-  "bg-warning-soft text-warning ring-warning/40",
-  "bg-success-soft text-success ring-success/40",
-  "bg-info-soft text-info ring-info/40",
-  "bg-danger-soft text-danger ring-danger/40",
-  "bg-gold-soft text-gold ring-gold-mark/40",
+  "bg-warning-soft text-warning",
+  "bg-success-soft text-success",
+  "bg-info-soft text-info",
+  "bg-danger-soft text-danger",
+  "bg-gold-soft text-gold",
 ];
 function ownerTone(id: string): string {
   let hash = 0;
@@ -92,7 +92,7 @@ function DealCardView({ deal, now, dragging = false, withActions = false }: { de
   const counterpart = deal.client?.name ?? deal.lead?.name;
   const daysInStage = Math.floor((now - new Date(deal.stageEnteredAt).getTime()) / DAY_MS);
   return (
-    <div className={cn("rounded-xl border border-line bg-raised p-3.5 shadow-xs", dragging && "shadow-pop ring-1 ring-gold-mark")}>
+    <div className={cn("rounded-xl border border-line bg-raised p-3.5 shadow-xs", dragging && "shadow-pop")}>
       <p className={cn("truncate text-xs text-ink-3", withActions && "pr-16")}>
         {formatCode("OP", deal.number)}
         {deal.lead && !deal.client ? " · lead" : ""}
@@ -390,7 +390,7 @@ export function KanbanBoard({ columns, canMove, closedDays, now }: { columns: Ka
                     <span>{column.kind === "OPEN" ? `${column.probability}%` : `últimos ${closedDays} dias`}</span>
                   </p>
                   {/* Linha da etapa: preenchida até a probabilidade de fechamento. */}
-                  <div aria-hidden className="mt-2.5 h-0.5 overflow-hidden rounded-full bg-line">
+                  <div aria-hidden className="mt-2.5 h-0.5 overflow-hidden rounded-full bg-field">
                     <div
                       className={cn("h-full rounded-full", stageDotClass(column.color))}
                       style={{ width: `${column.kind === "OPEN" ? Math.max(column.probability, 4) : 100}%` }}

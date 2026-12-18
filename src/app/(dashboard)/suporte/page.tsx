@@ -63,7 +63,7 @@ export default async function SupportPage({ searchParams }: PageProps<"/suporte"
                 href={buildHref("/suporte", params, { status: filter.key, pagina: undefined })}
                 className={cn(
                   "rounded-full border px-3 py-1 text-xs",
-                  active ? "border-navy bg-navy text-on-navy" : "border-line bg-panel text-ink-2 hover:bg-panel-2",
+                  active ? "border-navy bg-navy text-on-navy" : "bg-field text-ink-2 hover:bg-field-hover",
                 )}
               >
                 {filter.label}

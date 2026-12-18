@@ -117,7 +117,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-panel px-3 text-sm text-ink-3 transition-colors hover:border-ink-3/40"
+            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-field px-3 text-sm text-ink-3 transition-colors hover:bg-field-hover"
             aria-label="Abrir busca global"
             aria-keyshortcuts="Control+K"
           >

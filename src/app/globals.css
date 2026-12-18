@@ -21,8 +21,12 @@
   --panel-2: #f7f6f2;
   --raised: #ffffff;
 
-  --line: #e2e0d8;
-  --line-soft: #edebe5;
+  /* Sem linhas no sistema: bordas, divisórias e separadores ficam invisíveis. */
+  --line: transparent;
+  --line-soft: transparent;
+  /* Preenchimento de campos, controles e trilhas (substitui o contorno). */
+  --field: #e9e7e0;
+  --field-hover: #e1dfd7;
 
   --ink: #11131a;
   --ink-2: #4a4d5a;
@@ -60,8 +64,10 @@
   --panel-2: #141722;
   --raised: #1b1f2d;
 
-  --line: #222534;
-  --line-soft: #181b26;
+  --line: transparent;
+  --line-soft: transparent;
+  --field: #171a26;
+  --field-hover: #1e2231;
 
   --ink: #f4f1ea;
   --ink-2: #a3a6b4;
@@ -100,8 +106,10 @@
     --raised: #1b1f2d;
   --raised: #1b1f2d;
 
-    --line: #222534;
-    --line-soft: #181b26;
+    --line: transparent;
+    --line-soft: transparent;
+    --field: #171a26;
+    --field-hover: #1e2231;
 
     --ink: #f4f1ea;
     --ink-2: #a3a6b4;
@@ -154,6 +162,8 @@
   --color-raised: var(--raised);
   --color-line: var(--line);
   --color-line-soft: var(--line-soft);
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
@@ -269,6 +279,15 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Sem linhas: nenhuma borda aparece, nem as coloridas (alertas, chips, divisórias).
+   Fora de @layer de propósito, para valer sobre qualquer utilitário. Campos e controles
+   se destacam pelo preenchimento (--field), não por contorno. */
+*,
+::before,
+::after {
+  border-color: transparent !important;
 }
 
 /* Respeita a preferência de redução de movimento do sistema operacional. */

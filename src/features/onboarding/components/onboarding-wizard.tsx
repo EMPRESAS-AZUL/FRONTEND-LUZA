@@ -53,7 +53,7 @@ function FieldInput({
                 onClick={() => onChange(active ? selected.filter((item) => item !== option.value) : [...selected, option.value])}
                 className={cn(
                   "rounded-full border px-3 py-1 text-sm transition-colors",
-                  active ? "border-navy bg-navy text-on-navy" : "border-line bg-panel text-ink-2 hover:bg-panel-2",
+                  active ? "border-navy bg-navy text-on-navy" : "bg-field text-ink-2 hover:bg-field-hover",
                 )}
               >
                 {active ? <Check className="mr-1 inline size-3.5" aria-hidden /> : null}

@@ -18,7 +18,7 @@ export function Pagination({ path, params, page, pageSize, total }: PaginationPr
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   const linkClass =
-    "inline-flex h-control-sm items-center gap-1 rounded-md border border-line bg-panel px-2.5 text-xs font-medium text-ink hover:bg-panel-2";
+    "inline-flex h-control-sm items-center gap-1 rounded-md bg-field px-2.5 text-xs font-medium text-ink hover:bg-field-hover";
   const disabledClass = "pointer-events-none opacity-40";
 
   return (

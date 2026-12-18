@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { cn, initials } from "@/lib/utils";
 
 export function Skeleton({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("animate-pulse rounded-md bg-line-soft", className)} aria-hidden {...props} />;
+  return <div className={cn("animate-pulse rounded-md bg-field", className)} aria-hidden {...props} />;
 }
 
 export function Kbd({ className, ...props }: ComponentProps<"kbd">) {
@@ -31,7 +31,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return (
     <span
       className={cn(
-        "inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-soft text-[11px] font-semibold text-gold ring-1 ring-gold-mark/40",
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-soft text-[11px] font-semibold text-gold",
         className,
       )}
       aria-hidden
