@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { KanbanSquare, List, Plus } from "lucide-react";
+import { KanbanSquare, List, Plus, Trophy, Wallet } from "lucide-react";
+import { StatCard } from "@/components/data/stat-card";
 import { ListToolbar, SearchFilter, SelectFilter } from "@/components/data/list-toolbar";
 import { AccessDenied } from "@/components/feedback/access-denied";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -30,6 +31,9 @@ export default async function PipelinePage({ searchParams }: PageProps<"/crm/pip
   const openColumns = kanban?.columns.filter((column) => column.kind === "OPEN") ?? [];
   const openCount = openColumns.reduce((sum, column) => sum + column.deals.length, 0);
   const openTotal = openColumns.reduce((sum, column) => sum + column.total, 0);
+  const wonColumns = kanban?.columns.filter((column) => column.kind === "WON") ?? [];
+  const wonTotal = wonColumns.reduce((sum, column) => sum + column.total, 0);
+  const wonCount = wonColumns.reduce((sum, column) => sum + column.deals.length, 0);
 
   return (
     <>
@@ -75,6 +79,18 @@ export default async function PipelinePage({ searchParams }: PageProps<"/crm/pip
         </Card>
       ) : (
         <>
+          {/* No celular, os totais já aparecem na descrição: o funil fica logo à vista. */}
+          <div className="mb-4 hidden grid-cols-3 gap-4 sm:grid">
+            <StatCard label="Em andamento" value={openCount} icon={<KanbanSquare />} hint="oportunidades abertas" />
+            <StatCard label="Valor em aberto" value={openTotal} format="currency" icon={<Wallet />} hint="soma das etapas em andamento" />
+            <StatCard
+              label="Ganhas"
+              value={wonTotal}
+              format="currency"
+              icon={<Trophy />}
+              hint={`${formatNumber(wonCount)} nos últimos ${kanban.closedColumnDays} dias`}
+            />
+          </div>
           <Card className="mb-4">
             <ListToolbar className="border-b-0">
               <SearchFilter placeholder="Buscar por título, cliente, lead ou OP-123" grow />

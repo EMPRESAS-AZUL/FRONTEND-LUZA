@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export const buttonVariants = cva(
   [
     "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium",
-    "transition-[color,background-color,border-color,box-shadow] duration-150 select-none",
+    "transition-[color,background-color,border-color,box-shadow,transform] duration-150 select-none active:scale-[0.97]",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   ],
@@ -15,7 +15,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-navy font-bold text-on-navy shadow-[0_8px_28px_-12px_var(--navy)] hover:bg-navy-hover",
+          "bg-navy font-bold text-on-navy shadow-[0_8px_28px_-12px_var(--navy)] hover:-translate-y-px hover:bg-navy-hover hover:shadow-[0_12px_30px_-12px_var(--navy)]",
         secondary: "bg-field text-ink hover:bg-field-hover",
         ghost: "text-ink-2 hover:bg-panel-2 hover:text-ink",
         danger: "bg-danger text-on-accent hover:opacity-90",

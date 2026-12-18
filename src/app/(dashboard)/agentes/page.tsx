@@ -6,9 +6,11 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHeader } from "@/components/feedback/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { Lift, Stagger, StaggerItem } from "@/components/motion/motion";
 import { authorizePage } from "@/core/auth/current-user";
 import { can } from "@/core/permissions/access";
+import { AgentOrb } from "@/features/org-agents/components/agent-orb";
 import { ORG_AGENT_STATUS } from "@/features/org-agents/labels";
 import { listOrganizationAgents } from "@/features/org-agents/queries";
 import { formatRelative } from "@/lib/format";
@@ -47,54 +49,56 @@ export default async function OrganizationAgentsPage() {
           }
         />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <Stagger className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
           {agents.map((agent) => {
             const status = ORG_AGENT_STATUS[agent.status];
             return (
-              <Card key={agent.id}>
-                <CardHeader>
-                  <div className="min-w-0">
-                    <CardTitle>
-                      <Link href={`/agentes/${agent.id}`} className="hover:underline">
-                        {agent.displayName}
-                      </Link>
-                    </CardTitle>
-                    <CardDescription>
-                      {agent.baseAgent.name}
-                      {agent.baseAgent.area ? ` · ${agent.baseAgent.area}` : ""}
-                    </CardDescription>
-                  </div>
-                  <Badge tone={status.tone}>{status.label}</Badge>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-3">
-                  {agent.purpose ? <p className="text-sm text-ink-2">{agent.purpose}</p> : null}
-                  <div className="flex flex-wrap gap-2 text-xs text-ink-3">
-                    <span>Versão {agent.version}</span>
-                    <span>·</span>
-                    <span>Alterada {formatRelative(agent.updatedAt)}</span>
-                    {agent.whatsappEnabled ? (
-                      <Badge tone="info">
-                        <MessageCircle className="size-3" /> WhatsApp
-                      </Badge>
-                    ) : null}
-                  </div>
-                  <div className="flex gap-2">
-                    <Button asChild size="sm">
-                      <Link href={`/agentes/${agent.id}`}>Detalhes</Link>
-                    </Button>
-                    {can(user, "ai_chat:use") ? (
-                      <Button asChild size="sm" variant="primary">
-                        <Link href={`/ia?agente=${agent.id}`}>
-                          <Sparkles /> Editar no chat
-                        </Link>
+              <StaggerItem key={agent.id}>
+                <Lift>
+                  <Card className="flex h-full flex-col gap-4 p-5">
+                    <div className="flex items-start gap-3">
+                      <AgentOrb name={agent.displayName} status={agent.status} />
+                      <div className="min-w-0 flex-1">
+                        <h2 className="truncate text-base font-semibold text-ink">
+                          <Link href={`/agentes/${agent.id}`} className="hover:underline">
+                            {agent.displayName}
+                          </Link>
+                        </h2>
+                        <p className="truncate text-xs text-ink-3">
+                          {agent.baseAgent.name}
+                          {agent.baseAgent.area ? ` · ${agent.baseAgent.area}` : ""}
+                        </p>
+                      </div>
+                      <Badge tone={status.tone}>{status.label}</Badge>
+                    </div>
+                    {agent.purpose ? <p className="line-clamp-3 text-sm text-ink-2">{agent.purpose}</p> : null}
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-2">
+                      <span className="rounded-full bg-field px-2.5 py-1 tabular">Versão {agent.version}</span>
+                      <span className="rounded-full bg-field px-2.5 py-1">Alterada {formatRelative(agent.updatedAt)}</span>
+                      {agent.whatsappEnabled ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-success">
+                          <MessageCircle className="size-3" aria-hidden /> WhatsApp
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="mt-auto flex flex-wrap gap-2 pt-1">
+                      <Button asChild size="sm">
+                        <Link href={`/agentes/${agent.id}`}>Detalhes</Link>
                       </Button>
-                    ) : null}
-                  </div>
-                </CardContent>
-              </Card>
+                      {can(user, "ai_chat:use") ? (
+                        <Button asChild size="sm" variant="primary">
+                          <Link href={`/ia?agente=${agent.id}`}>
+                            <Sparkles /> Editar no chat
+                          </Link>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </Card>
+                </Lift>
+              </StaggerItem>
             );
           })}
-        </div>
+        </Stagger>
       )}
     </>
   );

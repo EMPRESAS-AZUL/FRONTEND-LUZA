@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Coins } from "lucide-react";
+import { Coins, Hourglass, Sparkles } from "lucide-react";
 import { Pagination } from "@/components/data/pagination";
+import { StatCard } from "@/components/data/stat-card";
 import { AccessDenied } from "@/components/feedback/access-denied";
 import { PageHeader } from "@/components/feedback/page-header";
 import { ActionButton } from "@/components/forms/action-button";
@@ -39,27 +40,19 @@ export default async function CreditsPage({ searchParams }: PageProps<"/ia/credi
         breadcrumbs={[{ label: "IA" }, { label: "Créditos" }]}
         description={`Edições básicas: ${overview.freeLimit} grátis por mês, depois ${overview.policy.basicEditCost} crédito(s) cada. Edições avançadas: ${overview.advancedCost} crédito(s) cada.`}
       />
-      <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Card>
-          <CardContent>
-            <p className="text-xs text-ink-2">Saldo</p>
-            <p className="tabular text-2xl font-semibold text-ink">{overview.balance}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent>
-            <p className="text-xs text-ink-2">Edições básicas grátis restantes</p>
-            <p className="tabular text-2xl font-semibold text-ink">
-              {overview.freeRemaining} <span className="text-sm font-normal text-ink-3">de {overview.freeLimit}</span>
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent>
-            <p className="text-xs text-ink-2">Pedidos aguardando pagamento</p>
-            <p className="tabular text-2xl font-semibold text-ink">{orders.filter((order) => order.status === "PENDING_PAYMENT").length}</p>
-          </CardContent>
-        </Card>
+      <section aria-label="Resumo de créditos" className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        <StatCard label="Saldo" value={overview.balance} hint="créditos disponíveis" icon={<Coins />} />
+        <StatCard
+          label="Edições básicas grátis restantes"
+          value={overview.freeRemaining}
+          hint={`de ${overview.freeLimit} neste mês`}
+          icon={<Sparkles />}
+        />
+        <StatCard
+          label="Pedidos aguardando pagamento"
+          value={orders.filter((order) => order.status === "PENDING_PAYMENT").length}
+          icon={<Hourglass />}
+        />
       </section>
 
       {canBuy ? (

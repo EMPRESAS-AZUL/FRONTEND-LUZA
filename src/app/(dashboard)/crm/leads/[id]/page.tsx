@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, Target } from "lucide-react";
+import { CheckCircle2, Mail, MessageCircle, Phone, Target } from "lucide-react";
 import { DetailList } from "@/components/data/detail-list";
 import { AccessDenied } from "@/components/feedback/access-denied";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHeader } from "@/components/feedback/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar } from "@/components/ui/misc";
 import { authorizePage } from "@/core/auth/current-user";
 import { can } from "@/core/permissions/access";
 import { RecordActivityPanels } from "@/features/crm/activities/components/record-panels";
@@ -53,6 +54,44 @@ export default async function LeadDetailPage({ params }: PageProps<"/crm/leads/[
   ]);
   const openStages = (pipeline?.stages ?? []).filter((stage) => stage.kind === "OPEN");
   const code = formatCode("LD", lead.number);
+  // Número internacional para os links: telefones brasileiros sem DDI ganham o 55.
+  const intl = (value: string) => {
+    const digits = value.replace(/\D/g, "");
+    return digits.length <= 11 ? `55${digits}` : digits;
+  };
+  // Atalhos de contato: só aparecem os canais que o lead informou.
+  const contacts = [
+    lead.whatsapp
+      ? { label: "WhatsApp", href: `https://wa.me/${intl(lead.whatsapp)}`, external: true, icon: <MessageCircle className="size-3.5" aria-hidden /> }
+      : null,
+    lead.phone ? { label: "Ligar", href: `tel:+${intl(lead.phone)}`, external: false, icon: <Phone className="size-3.5" aria-hidden /> } : null,
+    lead.email ? { label: "E-mail", href: `mailto:${lead.email}`, external: false, icon: <Mail className="size-3.5" aria-hidden /> } : null,
+  ].filter((contact) => contact !== null);
+  const contactCard =
+    contacts.length > 0 ? (
+      <section className="hero-surface rounded-surface p-5 shadow-surface">
+        <div className="flex items-center gap-3">
+          <Avatar name={lead.name} className="size-11 bg-white/12 text-sm text-white" />
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-white">{lead.name}</p>
+            <p className="truncate text-xs text-white/65">{lead.companyName ?? code}</p>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {contacts.map((contact) => (
+            <a
+              key={contact.label}
+              href={contact.href}
+              {...(contact.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-[background-color,transform] hover:-translate-y-px hover:bg-white/20"
+            >
+              {contact.icon}
+              {contact.label}
+            </a>
+          ))}
+        </div>
+      </section>
+    ) : null;
 
   return (
     <>
@@ -77,7 +116,7 @@ export default async function LeadDetailPage({ params }: PageProps<"/crm/leads/[
       />
 
       {converted && lead.client ? (
-        <div className="mb-4 flex items-start gap-3 rounded-surface border border-success/30 bg-success/5 px-4 py-3 text-sm">
+        <div className="mb-4 flex items-start gap-3 rounded-2xl bg-success-soft px-4 py-3 text-sm">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
           <p className="text-ink-2">
             Convertido em {formatDateTime(lead.convertedAt)}
@@ -90,11 +129,13 @@ export default async function LeadDetailPage({ params }: PageProps<"/crm/leads/[
         </div>
       ) : null}
       {lead.status === "DISCARDED" && lead.discardReason ? (
-        <div className="mb-4 rounded-surface border border-line bg-panel-2 px-4 py-3 text-sm text-ink-2">
+        <div className="mb-4 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-ink-2">
           <span className="font-medium text-ink">Motivo do descarte:</span> {lead.discardReason}
         </div>
       ) : null}
 
+      {/* No celular os atalhos de contato vêm antes do formulário. */}
+      {contactCard ? <div className="mb-4 lg:hidden">{contactCard}</div> : null}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <Card>
@@ -147,6 +188,7 @@ export default async function LeadDetailPage({ params }: PageProps<"/crm/leads/[
         </div>
 
         <aside className="flex min-w-0 flex-col gap-4">
+          {contactCard ? <div className="hidden lg:block">{contactCard}</div> : null}
           <Card>
             <CardHeader>
               <CardTitle>Resumo</CardTitle>
@@ -169,10 +211,10 @@ export default async function LeadDetailPage({ params }: PageProps<"/crm/leads/[
             {lead.deals.length === 0 ? (
               <EmptyState compact icon={Target} title="Nenhuma oportunidade" description="Converta o lead para abrir uma oportunidade." />
             ) : (
-              <ul className="divide-y divide-line-soft">
+              <ul className="rows-enter flex flex-col p-2">
                 {lead.deals.map((deal) => (
                   <li key={deal.id}>
-                    <Link href={`/crm/oportunidades/${deal.id}`} className="block px-5 py-3 hover:bg-panel-2">
+                    <Link href={`/crm/oportunidades/${deal.id}`} className="block rounded-2xl px-3 py-2.5 transition-colors hover:bg-panel-2">
                       <span className="block truncate text-sm font-medium text-ink">{deal.title}</span>
                       <span className="mt-0.5 flex items-center gap-2 text-xs text-ink-3">
                         {formatCurrency(deal.value.toString())} · {deal.stage.name}

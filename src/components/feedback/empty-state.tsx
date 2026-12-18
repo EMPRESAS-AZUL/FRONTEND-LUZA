@@ -22,7 +22,7 @@ export function EmptyState({ icon: Icon, title, description, action, className, 
       )}
     >
       {Icon ? (
-        <span className="flex size-10 items-center justify-center rounded-full bg-panel-2 text-ink-3 ring-1 ring-line-soft">
+        <span className="float-soft flex size-12 items-center justify-center rounded-2xl bg-gold-soft text-gold shadow-[0_10px_30px_-12px_var(--gold-mark)]">
           <Icon className="size-5" aria-hidden />
         </span>
       ) : null}

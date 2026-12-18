@@ -18,7 +18,7 @@ export function THead({ className, ...props }: ComponentProps<"thead">) {
 }
 
 export function TBody({ className, ...props }: ComponentProps<"tbody">) {
-  return <tbody className={cn("[&>tr:last-child]:border-b-0", className)} {...props} />;
+  return <tbody className={cn("rows-enter [&>tr:last-child]:border-b-0", className)} {...props} />;
 }
 
 export function TR({ className, ...props }: ComponentProps<"tr">) {

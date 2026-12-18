@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
-import { Bot, Coins, Send, Sparkles, User } from "lucide-react";
+import { Coins, Send, Sparkles, User } from "lucide-react";
+import { CountUp, EASE_OUT } from "@/components/motion/motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input, Textarea } from "@/components/ui/input";
+import { AgentOrb } from "@/features/org-agents/components/agent-orb";
 import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 import {
@@ -115,6 +118,29 @@ function EditForm({ type, config, onSubmit, pending }: { type: AgentEditType; co
   );
 }
 
+const STARTERS = [
+  "Quero mudar a saudação",
+  "Quero que ela fale de um jeito mais descontraído",
+  "Mudar o horário de atendimento",
+  "Adicionar uma pergunta frequente",
+];
+
+/** Três pontos que sobem e descem enquanto a resposta não chega. */
+function TypingDots() {
+  return (
+    <span className="flex items-center gap-1 py-1" aria-label="Respondendo…" role="status">
+      {[0, 1, 2].map((index) => (
+        <motion.span
+          key={index}
+          className="size-1.5 rounded-full bg-ink-3"
+          animate={{ y: [0, -4, 0], opacity: [0.5, 1, 0.5] }}
+          transition={{ duration: 0.9, repeat: Infinity, delay: index * 0.15, ease: "easeInOut" }}
+        />
+      ))}
+    </span>
+  );
+}
+
 export function AgentChat({
   agents,
   agent,
@@ -132,20 +158,27 @@ export function AgentChat({
   const [text, setText] = useState("");
   const [editType, setEditType] = useState<AgentEditType>("set_tone");
   const [pending, startTransition] = useTransition();
+  // Mensagem enviada que ainda não voltou do servidor: aparece na hora, com a agente "digitando".
+  const [outgoing, setOutgoing] = useOptimistic<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
 
   // Corpo em bloco: nos navegadores novos scrollIntoView devolve uma Promise, que o React tomaria por função de limpeza.
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
-  }, [messages.length]);
+    bottom.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [messages.length, outgoing]);
 
   function send() {
     const value = text.trim();
     if (!value) return;
+    setText("");
     startTransition(async () => {
+      setOutgoing(value);
       const result = await sendChatMessageAction(agent.id, value);
-      if (!result.ok) return void toast.error(result.error.message);
-      setText("");
+      if (!result.ok) {
+        setText(value);
+        return void toast.error(result.error.message);
+      }
       if (result.data.suggestion) setEditType(result.data.suggestion as AgentEditType);
       router.refresh();
     });
@@ -161,107 +194,159 @@ export function AgentChat({
   }
 
   const cost = costLabel(editType, credits);
+  const bubble = "max-w-[82%] rounded-[20px] px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line";
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-      <Card className="flex min-h-[560px] flex-col">
-        <CardHeader>
-          <div className="flex min-w-0 items-center gap-2">
-            <Bot className="size-5 text-ink-2" aria-hidden />
-            <NativeSelect
-              aria-label="Agente"
-              className="max-w-64"
-              options={agents.map((item) => ({ value: item.id, label: item.displayName }))}
-              value={agent.id}
-              onChange={(event) => router.push(`/ia?agente=${event.target.value}`)}
-            />
-            <span className="truncate text-xs text-ink-3">
-              {agent.baseName} · v{agent.version}
-            </span>
-          </div>
-        </CardHeader>
-        <CardContent className="flex flex-1 flex-col gap-3">
-          <div className="flex max-h-[460px] flex-1 flex-col gap-3 overflow-y-auto pr-1">
-            {messages.length === 0 ? (
-              <div className="rounded-surface border border-dashed border-line p-4 text-sm text-ink-2">
-                Diga o que quer ajustar em <strong>{agent.displayName}</strong> (ex.: “quero mudar a saudação”) ou escolha uma
-                edição ao lado. As alterações valem para todos os atendimentos da agente.
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <Card className="flex flex-col overflow-hidden">
+        <div className="flex flex-wrap items-center gap-3 px-4 pt-4 sm:px-5">
+          <AgentOrb name={agent.displayName} size="sm" />
+          <NativeSelect
+            aria-label="Agente"
+            className="w-auto max-w-56 rounded-full"
+            options={agents.map((item) => ({ value: item.id, label: item.displayName }))}
+            value={agent.id}
+            onChange={(event) => router.push(`/ia?agente=${event.target.value}`)}
+          />
+          <span className="truncate rounded-full bg-field px-2.5 py-1 text-xs text-ink-2">
+            {agent.baseName} · v{agent.version}
+          </span>
+        </div>
+
+        <div className="flex h-[min(60dvh,520px)] flex-col gap-3 overflow-y-auto px-4 py-4 sm:px-5" aria-live="polite">
+          {messages.length === 0 && !outgoing ? (
+            <div className="m-auto flex max-w-md flex-col items-center gap-3 py-6 text-center">
+              <AgentOrb name={agent.displayName} size="lg" className="float-soft" />
+              <p className="text-base font-semibold text-ink">Converse com {agent.displayName}</p>
+              <p className="text-sm text-ink-2">
+                Diga o que quer ajustar ou escolha uma edição ao lado. As alterações valem para todos os atendimentos da agente.
+              </p>
+              <div className="mt-1 flex flex-wrap justify-center gap-2">
+                {STARTERS.map((starter) => (
+                  <button
+                    key={starter}
+                    type="button"
+                    className="rounded-full bg-field px-3 py-1.5 text-xs text-ink-2 transition-colors hover:bg-gold-soft hover:text-ink"
+                    onClick={() => {
+                      setText(starter);
+                      input.current?.focus();
+                    }}
+                  >
+                    {starter}
+                  </button>
+                ))}
               </div>
-            ) : null}
+            </div>
+          ) : null}
+          <AnimatePresence initial={false}>
             {messages.map((message) => {
               const mine = message.role === "USER";
               const suggestion = (message.meta as { suggestion?: AgentEditType } | null)?.suggestion;
               return (
-                <div key={message.id} className={cn("flex gap-2", mine && "flex-row-reverse")}>
-                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-panel-2 text-ink-2">
-                    {mine ? <User className="size-3.5" /> : <Sparkles className="size-3.5" />}
-                  </span>
-                  <div
-                    className={cn(
-                      "max-w-[80%] rounded-surface px-3 py-2 text-sm whitespace-pre-line",
-                      mine ? "bg-navy text-on-navy" : "border border-line bg-panel-2 text-ink",
-                    )}
-                  >
+                <motion.div
+                  key={message.id}
+                  layout="position"
+                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.28, ease: EASE_OUT }}
+                  className={cn("flex items-end gap-2", mine && "flex-row-reverse")}
+                >
+                  {mine ? (
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gold-soft text-gold">
+                      <User className="size-3.5" aria-hidden />
+                    </span>
+                  ) : (
+                    <AgentOrb name={agent.displayName} size="sm" />
+                  )}
+                  <div className={cn(bubble, mine ? "rounded-br-md bg-navy text-on-navy" : "rounded-bl-md bg-panel-2 text-ink")}>
                     {message.content}
                     {suggestion && EDIT_CATALOG[suggestion] ? (
-                      <button type="button" className="mt-1 block text-xs font-medium underline" onClick={() => setEditType(suggestion)}>
-                        Abrir “{EDIT_CATALOG[suggestion].label}”
+                      <button
+                        type="button"
+                        className="mt-2 flex items-center gap-1 rounded-full bg-gold-soft px-2.5 py-1 text-xs font-medium text-gold transition-transform hover:-translate-y-px"
+                        onClick={() => setEditType(suggestion)}
+                      >
+                        <Sparkles className="size-3" aria-hidden /> Abrir “{EDIT_CATALOG[suggestion].label}”
                       </button>
                     ) : null}
                   </div>
-                </div>
+                </motion.div>
               );
             })}
-            <div ref={bottom} />
-          </div>
+            {outgoing ? (
+              <motion.div key="outgoing" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-3">
+                <div className="flex flex-row-reverse items-end gap-2">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gold-soft text-gold">
+                    <User className="size-3.5" aria-hidden />
+                  </span>
+                  <div className={cn(bubble, "rounded-br-md bg-navy text-on-navy opacity-80")}>{outgoing}</div>
+                </div>
+                <div className="flex items-end gap-2">
+                  <AgentOrb name={agent.displayName} size="sm" />
+                  <div className={cn(bubble, "rounded-bl-md bg-panel-2")}>
+                    <TypingDots />
+                  </div>
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+          <div ref={bottom} />
+        </div>
+
+        <div className="px-4 pb-4 sm:px-5">
           <form
-            className="flex gap-2"
+            className="flex items-center gap-2 rounded-full bg-field p-1.5 pl-4 transition-shadow focus-within:shadow-[0_0_22px_-6px_var(--ring)]"
             onSubmit={(event) => {
               event.preventDefault();
               send();
             }}
           >
-            <Input
+            <input
+              ref={input}
               aria-label="Mensagem"
               placeholder="Ex.: quero que ela fale de um jeito mais descontraído"
               maxLength={2000}
               value={text}
               onChange={(event) => setText(event.target.value)}
+              className="h-9 min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-3 focus:outline-none"
             />
-            <Button type="submit" variant="primary" loading={pending} aria-label="Enviar">
+            <Button type="submit" variant="primary" disabled={pending || !text.trim()} aria-label="Enviar" className="size-9 shrink-0 rounded-full p-0">
               <Send />
             </Button>
           </form>
-          <p className="text-xs text-ink-3">
+          <p className="mt-2 px-2 text-xs text-ink-3">
             O provedor de IA ainda não está conectado: por enquanto o chat indica a edição certa a partir de palavras-chave e
             aplica as edições estruturadas ao lado.
           </p>
-        </CardContent>
+        </div>
       </Card>
 
       <div className="flex flex-col gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-1.5">
+        <section className="hero-surface relative overflow-hidden rounded-surface p-5 shadow-surface">
+          <div className="flex items-center justify-between gap-3">
+            <p className="flex items-center gap-1.5 text-sm font-medium text-white/80">
               <Coins className="size-4" aria-hidden /> Créditos
-            </CardTitle>
+            </p>
             {canBuy ? (
-              <Button asChild size="sm">
-                <Link href="/ia/creditos">Comprar</Link>
-              </Button>
+              <Link
+                href="/ia/creditos"
+                className="rounded-full bg-white/12 px-3 py-1 text-xs font-medium text-white backdrop-blur transition-colors hover:bg-white/20"
+              >
+                Comprar
+              </Link>
             ) : null}
-          </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-3 text-sm">
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3">
             <div>
-              <p className="text-xs text-ink-3">Saldo</p>
-              <p className="tabular text-xl font-semibold text-ink">{credits.balance}</p>
+              <CountUp value={credits.balance} className="block text-3xl font-semibold text-white" />
+              <p className="text-xs text-white/65">saldo disponível</p>
             </div>
             <div>
-              <p className="text-xs text-ink-3">Edições básicas grátis</p>
-              <p className="tabular text-xl font-semibold text-ink">{credits.freeRemaining}</p>
+              <CountUp value={credits.freeRemaining} className="block text-3xl font-semibold text-[#a7e3b0]" />
+              <p className="text-xs text-white/65">edições básicas grátis</p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
         <Card>
           <CardHeader>
             <CardTitle>Editar a agente</CardTitle>
@@ -277,8 +362,18 @@ export function AgentChat({
               value={editType}
               onChange={(event) => setEditType(event.target.value as AgentEditType)}
             />
-            {/* key: recomeça o formulário ao trocar a edição ou após aplicar (nova versão). */}
-            <EditForm key={`${editType}-${agent.version}`} type={editType} config={agent.config} onSubmit={apply} pending={pending} />
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`${editType}-${agent.version}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: EASE_OUT }}
+              >
+                {/* key: recomeça o formulário ao trocar a edição ou após aplicar (nova versão). */}
+                <EditForm type={editType} config={agent.config} onSubmit={apply} pending={pending && !outgoing} />
+              </motion.div>
+            </AnimatePresence>
           </CardContent>
         </Card>
       </div>

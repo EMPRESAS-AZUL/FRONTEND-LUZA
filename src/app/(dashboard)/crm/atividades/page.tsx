@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FilterTabs } from "@/components/data/filter-tabs";
 import { CalendarCheck, CalendarPlus } from "lucide-react";
 import { Pagination } from "@/components/data/pagination";
 import { ListToolbar, SearchFilter, SelectFilter } from "@/components/data/list-toolbar";
@@ -15,7 +16,6 @@ import { ACTIVITY_TYPES } from "@/features/crm/activities/schemas";
 import { ACTIVITY_VIEWS, getActivity, listActivities, type ActivityView } from "@/features/crm/activities/queries";
 import { ACTIVITY_TYPE, enumOptions } from "@/features/crm/shared/labels";
 import { listOwnerOptions } from "@/features/crm/shared/lookups";
-import { cn } from "@/lib/utils";
 import { PAGE_SIZE, enumParam, pageParam, stringParam, uuidParam } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Atividades" };
@@ -88,21 +88,10 @@ export default async function ActivitiesPage({ searchParams }: PageProps<"/crm/a
         </Card>
       ) : null}
 
-      <nav aria-label="Visões de atividades" className="mb-3 flex flex-wrap gap-1">
-        {ACTIVITY_VIEWS.map((view) => (
-          <Link
-            key={view}
-            href={viewHref(view)}
-            aria-current={filters.view === view ? "page" : undefined}
-            className={cn(
-              "rounded-control px-3 py-1.5 text-sm text-ink-2 transition-colors hover:bg-panel hover:text-ink motion-reduce:transition-none",
-              filters.view === view && "bg-panel font-medium text-ink shadow-xs ring-1 ring-line",
-            )}
-          >
-            {VIEW_LABEL[view]}
-          </Link>
-        ))}
-      </nav>
+      <FilterTabs
+        label="Visões de atividades"
+        items={ACTIVITY_VIEWS.map((view) => ({ key: view, label: VIEW_LABEL[view], href: viewHref(view), active: filters.view === view }))}
+      />
 
       <Card>
         <ListToolbar>
