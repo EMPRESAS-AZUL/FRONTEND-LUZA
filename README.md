@@ -24,9 +24,9 @@ Navegador ──(cookie HttpOnly)──▶ Frontend (Next.js, este repo) ──(
 | 2 | CRM: Leads, clientes (contatos e endereços), Pipeline, oportunidades, atividades, anotações, histórico | Pronta |
 | 3 | Agentes, IA (chat, base de conhecimento, créditos), suporte, WhatsApp | Pronta |
 | 4 | Administração (empresas clientes, créditos, catálogo de agentes, integrações), equipe e funções, configurações (empresa, CRM, preferências), auditoria, primeiro acesso (troca de senha e Quiz) | Pronta |
-| 5 | Remover as telas antigas do BACKEND-LUZA | A fazer |
+| 5 | Telas antigas removidas do BACKEND-LUZA, que agora serve só a API (`/api/v1`) | Pronta |
 
-Todas as telas do produto já rodam aqui. Os módulos ainda planejados (sem tela no produto) mostram o escopo, sem dados simulados.
+Todas as telas do produto rodam só aqui; o BACKEND-LUZA não tem mais interface. Os módulos ainda planejados (sem tela no produto) mostram o escopo, sem dados simulados.
 
 ## Como executar
 
