@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { logoutAction } from "@/features/auth/actions";
 import { updatePreferencesAction } from "@/features/preferences/actions";
+import { cn } from "@/lib/utils";
 import { useShellUser } from "./shell-context";
 
 type Theme = "LIGHT" | "DARK" | "SYSTEM";
@@ -31,7 +32,11 @@ export function applyDensity(density: Density) {
   document.documentElement.dataset.density = density.toLowerCase();
 }
 
-export function UserMenu() {
+/**
+ * `compact`: avatar e primeiro nome (topo no celular); `sidebar`: cartão com nome e
+ * função no rodapé da barra lateral; `avatar`: só o avatar (barra lateral recolhida).
+ */
+export function UserMenu({ variant = "compact" }: { variant?: "compact" | "sidebar" | "avatar" }) {
   const user = useShellUser();
   const [theme, setTheme] = useState<Theme>(user.preferences.theme);
   const [density, setDensity] = useState<Density>(user.preferences.density);
@@ -59,16 +64,32 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="flex items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-panel/70 md:pr-2.5"
-          aria-label={`Menu do usuário: ${user.name}`}
-        >
-          <Avatar name={user.name} />
-          <span className="hidden max-w-36 truncate text-sm font-medium text-ink md:inline">{user.name.split(" ")[0]}</span>
-        </button>
+        {variant === "sidebar" ? (
+          <button
+            type="button"
+            className="flex w-full items-center gap-3 rounded-xl p-1.5 text-left transition-colors hover:bg-panel-2"
+            aria-label={`Menu do usuário: ${user.name}`}
+          >
+            <Avatar name={user.name} className="size-9 text-xs" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-bold tracking-[-0.01em] text-ink">{user.name}</span>
+              <span className="block truncate text-xs text-ink-3">{user.jobTitle ?? user.roleNames[0] ?? user.organizationName}</span>
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={cn("flex items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-panel/70", variant === "compact" && "md:pr-2.5")}
+            aria-label={`Menu do usuário: ${user.name}`}
+          >
+            <Avatar name={user.name} className={variant === "avatar" ? "size-9 text-xs" : undefined} />
+            {variant === "compact" ? (
+              <span className="hidden max-w-36 truncate text-sm font-medium text-ink md:inline">{user.name.split(" ")[0]}</span>
+            ) : null}
+          </button>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-64">
+      <DropdownMenuContent className="w-64" side={variant === "compact" ? "bottom" : "top"} align={variant === "compact" ? "end" : "start"}>
         <div className="flex items-center gap-2.5 px-2 py-2">
           <Avatar name={user.name} className="size-9 text-xs" />
           <div className="min-w-0">

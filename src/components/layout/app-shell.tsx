@@ -1,22 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, PanelLeft, Search } from "lucide-react";
-import { Logo, LogoMark } from "@/components/brand/logo";
+import { Search } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/misc";
-import { Tooltip } from "@/components/ui/tooltip";
 import { updatePreferencesAction } from "@/features/preferences/actions";
 import { visibleModules } from "@/navigation/modules";
 import { CommandPalette } from "./command-palette";
 import { MobileNav } from "./mobile-nav";
-import { ModuleRail } from "./module-rail";
-import { NavPanel } from "./nav-panel";
 import { NotificationsMenu } from "./notifications-menu";
 import { QuickActionsMenu } from "./quick-actions-menu";
 import { ShellUserProvider, type ShellUser } from "./shell-context";
+import { Sidebar } from "./sidebar";
 import { UserMenu } from "./user-menu";
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -26,8 +22,8 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 /**
- * Estrutura principal da área autenticada:
- * topbar (46px) · rail de módulos (58px) · painel de navegação (236px) · área de conteúdo.
+ * Estrutura principal da área autenticada: barra lateral única (marca, busca, ações,
+ * navegação e usuário) e a área de conteúdo. No celular, topo com menu em gaveta.
  *
  * Atalhos: Ctrl/⌘+K busca global · Ctrl/⌘+B painel · "/" busca da tela · Esc fecha/limpa.
  */
@@ -40,7 +36,6 @@ export function AppShell({
   unreadNotifications: number;
   children: ReactNode;
 }) {
-  const router = useRouter();
   const modules = useMemo(() => visibleModules(user), [user]);
   const [navCollapsed, setNavCollapsed] = useState(user.preferences.navCollapsed);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -95,68 +90,32 @@ export function AppShell({
       >
         Pular para o conteúdo
       </a>
-      <div className="flex h-dvh flex-col bg-ground">
-        <header className="flex h-topbar shrink-0 items-center gap-1.5 px-2 md:gap-2 md:pr-3">
-          <MobileNav modules={modules} />
-          <Link href="/" className="flex w-auto items-center rounded-md px-1.5 md:w-[calc(var(--spacing-rail)-8px)] md:justify-center md:px-0 lg:w-auto lg:justify-start lg:px-2" aria-label="LuzaIA: início">
-            <span className="md:hidden lg:inline">
+      <div className="flex h-dvh bg-ground">
+        <Sidebar
+          modules={modules}
+          collapsed={navCollapsed}
+          onToggle={toggleNav}
+          onOpenSearch={() => setPaletteOpen(true)}
+          unreadNotifications={unreadNotifications}
+        />
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Celular: topo com menu em gaveta, marca, busca e ações. */}
+          <header className="flex h-topbar shrink-0 items-center gap-1.5 border-b border-line px-2 md:hidden">
+            <MobileNav modules={modules} />
+            <Link href="/" className="flex items-center rounded-md px-1.5" aria-label="LuzaIA: início">
               <Logo />
-            </span>
-            <span className="hidden md:inline lg:hidden">
-              <LogoMark />
-            </span>
-          </Link>
-          <div className="ml-1 hidden items-center gap-0.5 md:flex">
-            <Tooltip content="Painel de navegação (Ctrl+B)">
-              <Button variant="ghost" size="icon-sm" onClick={toggleNav} aria-label="Mostrar ou ocultar painel de navegação" aria-pressed={!navCollapsed} className="hidden lg:inline-flex">
-                <PanelLeft />
+            </Link>
+            <div className="ml-auto flex items-center gap-1">
+              <Button variant="ghost" size="icon-sm" onClick={() => setPaletteOpen(true)} aria-label="Abrir busca global">
+                <Search />
               </Button>
-            </Tooltip>
-            <Tooltip content="Voltar">
-              <Button variant="ghost" size="icon-sm" onClick={() => router.back()} aria-label="Voltar">
-                <ArrowLeft />
-              </Button>
-            </Tooltip>
-            <Tooltip content="Avançar">
-              <Button variant="ghost" size="icon-sm" onClick={() => router.forward()} aria-label="Avançar">
-                <ArrowRight />
-              </Button>
-            </Tooltip>
-          </div>
-
-          <div className="flex flex-1 justify-center px-1">
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="flex h-8 w-full max-w-md items-center gap-2 rounded-full border border-line bg-panel px-3 text-sm text-ink-3 shadow-surface transition-colors hover:border-ink-3/40"
-              aria-label="Abrir busca global"
-              aria-keyshortcuts="Control+K"
-            >
-              <Search className="size-4" aria-hidden />
-              <span className="truncate">Buscar…</span>
-              <span className="ml-auto hidden items-center gap-0.5 sm:flex">
-                <Kbd>Ctrl</Kbd>
-                <Kbd>K</Kbd>
-              </span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1 md:gap-1.5">
-            <QuickActionsMenu />
-            <NotificationsMenu initialUnread={unreadNotifications} />
-            <UserMenu />
-          </div>
-        </header>
-
-        <div className="flex min-h-0 flex-1 md:pr-2 md:pb-2">
-          <ModuleRail modules={modules} />
-          <NavPanel modules={modules} collapsed={navCollapsed} />
-          <main
-            id="conteudo"
-            tabIndex={-1}
-            className="min-w-0 flex-1 overflow-y-auto border-line bg-panel outline-none max-md:border-t md:rounded-surface md:border md:shadow-surface"
-          >
-            <div className="mx-auto w-full max-w-[1480px] p-page">{children}</div>
+              <QuickActionsMenu />
+              <NotificationsMenu initialUnread={unreadNotifications} />
+              <UserMenu />
+            </div>
+          </header>
+          <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto bg-panel outline-none">
+            <div className="mx-auto w-full max-w-[1560px] p-page md:px-8 md:py-7">{children}</div>
           </main>
         </div>
       </div>

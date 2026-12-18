@@ -25,6 +25,8 @@ export default async function PipelinePage({ searchParams }: PageProps<"/crm/pip
   const filters = { q: stringParam(params, "q"), ownerId: seesAll ? uuidParam(params, "responsavel") : undefined };
   const [kanban, owners] = await Promise.all([getKanban(filters), seesAll ? listOwnerOptions() : Promise.resolve([])]);
 
+  // Referência única de "agora" para os dias na etapa (servidor e navegador iguais).
+  const now = new Date().getTime();
   const openColumns = kanban?.columns.filter((column) => column.kind === "OPEN") ?? [];
   const openCount = openColumns.reduce((sum, column) => sum + column.deals.length, 0);
   const openTotal = openColumns.reduce((sum, column) => sum + column.total, 0);
@@ -73,15 +75,15 @@ export default async function PipelinePage({ searchParams }: PageProps<"/crm/pip
         </Card>
       ) : (
         <>
-          <Card className="mb-3">
+          <Card className="mb-4">
             <ListToolbar className="border-b-0">
-              <SearchFilter placeholder="Buscar por título, cliente, lead ou OP-123" />
+              <SearchFilter placeholder="Buscar por título, cliente, lead ou OP-123" grow />
               {seesAll ? (
                 <SelectFilter param="responsavel" label="Responsável" options={owners.map((o) => ({ value: o.id, label: o.name }))} />
               ) : null}
             </ListToolbar>
           </Card>
-          <KanbanBoard columns={kanban.columns} canMove={can(auth.user, "deals:update")} closedDays={kanban.closedColumnDays} />
+          <KanbanBoard columns={kanban.columns} canMove={can(auth.user, "deals:update")} closedDays={kanban.closedColumnDays} now={now} />
         </>
       )}
     </>

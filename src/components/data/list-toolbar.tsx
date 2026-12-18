@@ -33,7 +33,8 @@ export function ListToolbar({ children, className }: { children?: ReactNode; cla
 }
 
 /** Campo de busca da tela (atalho "/"). */
-export function SearchFilter({ placeholder = "Buscar…", param = "q" }: { placeholder?: string; param?: string }) {
+/** `grow`: a busca ocupa a largura livre da barra (ex.: Pipeline). */
+export function SearchFilter({ placeholder = "Buscar…", param = "q", grow = false }: { placeholder?: string; param?: string; grow?: boolean }) {
   const { update, pending, searchParams } = useUpdateParams();
   const initial = searchParams.get(param) ?? "";
   const [value, setValue] = useState(initial);
@@ -51,8 +52,8 @@ export function SearchFilter({ placeholder = "Buscar…", param = "q" }: { place
   }, [value, param]);
 
   return (
-    <div className="relative w-full sm:w-72">
-      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
+    <div className={cn("relative w-full", grow ? "sm:min-w-72 sm:flex-1" : "sm:w-72")}>
+      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
       <input
         type="search"
         data-page-search
@@ -60,9 +61,9 @@ export function SearchFilter({ placeholder = "Buscar…", param = "q" }: { place
         onChange={(event) => setValue(event.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-control w-full rounded-md border border-line bg-panel pr-16 pl-8 text-sm text-ink placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-offset-0"
+        className="h-control w-full rounded-full border border-line bg-panel pr-16 pl-10 text-sm text-ink placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-offset-0"
       />
-      <span className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
+      <span className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1">
         {pending ? <Loader2 className="size-3.5 animate-spin text-ink-3" aria-label="Atualizando" /> : null}
         {value ? (
           <button

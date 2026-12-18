@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { findActiveModule, isItemActive, type NavModule } from "@/navigation/modules";
+import { isItemActive, type NavModule } from "@/navigation/modules";
 
 export function NavLinks({ navModule, onNavigate }: { navModule: NavModule; onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -28,7 +28,10 @@ export function NavLinks({ navModule, onNavigate }: { navModule: NavModule; onNa
                       active ? "bg-gold-soft font-medium text-ink" : "text-ink-2 hover:bg-panel-2 hover:text-ink",
                     )}
                   >
-                    <span className="truncate">{item.label}</span>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <item.icon className={cn("size-4 shrink-0", active ? "text-gold" : "text-ink-3")} aria-hidden />
+                      <span className="truncate">{item.label}</span>
+                    </span>
                     {active && item.status !== "planned" ? <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-gold-mark shadow-[0_0_8px_var(--gold-mark)]" /> : null}
                     {item.status === "planned" ? (
                       <span className="shrink-0 rounded px-1.5 py-px text-[10px] font-medium text-ink-3 ring-1 ring-line">
@@ -43,22 +46,5 @@ export function NavLinks({ navModule, onNavigate }: { navModule: NavModule; onNa
         </div>
       ))}
     </div>
-  );
-}
-
-/** Painel de navegação do módulo ativo (desktop, ocultável com Ctrl+B). */
-export function NavPanel({ modules, collapsed }: { modules: NavModule[]; collapsed: boolean }) {
-  const pathname = usePathname();
-  const navModule = findActiveModule(modules, pathname);
-  if (!navModule) return null;
-
-  return (
-    <nav
-      aria-label={`Navegação: ${navModule.label}`}
-      className={cn("hidden w-navpanel shrink-0 flex-col overflow-y-auto pr-2 pb-3 lg:flex", collapsed && "lg:hidden")}
-    >
-      <p className="px-3 pt-2 pb-3 text-[15px] font-bold tracking-[-0.02em] text-ink">{navModule.label}</p>
-      <NavLinks navModule={navModule} />
-    </nav>
   );
 }

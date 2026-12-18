@@ -14,7 +14,8 @@ import { can } from "@/core/permissions/access";
 import { QUICK_ACTIONS } from "@/navigation/quick-actions";
 import { useShellUser } from "./shell-context";
 
-export function QuickActionsMenu() {
+/** `compact`: só o ícone "+" (barra lateral); sem ele, botão "Novo" (topo no celular). */
+export function QuickActionsMenu({ compact = false }: { compact?: boolean }) {
   const user = useShellUser();
   const actions = QUICK_ACTIONS.filter((action) => can(user, action.permission));
   if (actions.length === 0) return null;
@@ -22,12 +23,18 @@ export function QuickActionsMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="primary" size="sm" aria-label="Ações rápidas" className="max-sm:size-control-sm max-sm:px-0">
-          <Plus />
-          <span className="hidden sm:inline">Novo</span>
-        </Button>
+        {compact ? (
+          <Button variant="primary" size="icon" aria-label="Ações rápidas: criar">
+            <Plus />
+          </Button>
+        ) : (
+          <Button variant="primary" size="sm" aria-label="Ações rápidas" className="max-sm:size-control-sm max-sm:px-0">
+            <Plus />
+            <span className="hidden sm:inline">Novo</span>
+          </Button>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56">
+      <DropdownMenuContent className="w-56" align={compact ? "start" : "end"}>
         <DropdownMenuLabel>Criar</DropdownMenuLabel>
         {actions.map((action) => {
           const Icon = action.icon;

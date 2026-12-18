@@ -1,4 +1,30 @@
-import { Bot, Handshake, LayoutDashboard, LifeBuoy, MessageCircle, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  Bot,
+  Building2,
+  CalendarCheck,
+  Coins,
+  Contact,
+  Gauge,
+  Handshake,
+  History,
+  KanbanSquare,
+  KeyRound,
+  LayoutDashboard,
+  LibraryBig,
+  LifeBuoy,
+  MessageCircle,
+  MessageSquarePlus,
+  MessagesSquare,
+  Plug,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Target,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import type { AccessSubject } from "@/core/permissions/access";
 import { can } from "@/core/permissions/access";
 import type { PermissionKey } from "@/core/permissions/catalog";
@@ -20,6 +46,8 @@ export type NavStatus = "available" | "planned";
 export type NavItem = {
   href: string;
   label: string;
+  /** Ícone do item na barra lateral. */
+  icon: LucideIcon;
   permission?: PermissionKey;
   status: NavStatus;
   /** Fase do roadmap em que o item será entregue (apenas para itens planejados). */
@@ -54,7 +82,7 @@ export const NAV_MODULES: NavModule[] = [
     groups: [
       {
         items: [
-          { href: "/", label: "Visão geral", permission: "dashboard:read", status: "available", keywords: ["dashboard", "painel", "indicadores"] },
+          { href: "/", label: "Visão geral", icon: Gauge, permission: "dashboard:read", status: "available", keywords: ["dashboard", "painel", "indicadores"] },
         ],
       },
     ],
@@ -66,18 +94,12 @@ export const NAV_MODULES: NavModule[] = [
     match: ["/crm"],
     groups: [
       {
-        label: "Relacionamento",
         items: [
-          { href: "/crm/leads", label: "Leads", permission: "leads:read", status: "available", keywords: ["prospects", "contatos"] },
-          { href: "/crm/clientes", label: "Clientes", permission: "clients:read", status: "available", keywords: ["empresas", "pf", "pj", "contas"] },
-        ],
-      },
-      {
-        label: "Vendas",
-        items: [
-          { href: "/crm/pipeline", label: "Pipeline", permission: "deals:read", status: "available", keywords: ["kanban", "funil", "etapas"] },
-          { href: "/crm/oportunidades", label: "Oportunidades", permission: "deals:read", status: "available", keywords: ["negócios", "deals"] },
-          { href: "/crm/atividades", label: "Atividades", permission: "activities:read", status: "available", keywords: ["tarefas", "ligações", "reuniões", "follow-up"] },
+          { href: "/crm/pipeline", label: "Pipeline", icon: KanbanSquare, permission: "deals:read", status: "available", keywords: ["kanban", "funil", "etapas"] },
+          { href: "/crm/leads", label: "Leads", icon: Target, permission: "leads:read", status: "available", keywords: ["prospects", "contatos"] },
+          { href: "/crm/clientes", label: "Clientes", icon: Contact, permission: "clients:read", status: "available", keywords: ["empresas", "pf", "pj", "contas"] },
+          { href: "/crm/oportunidades", label: "Oportunidades", icon: Users, permission: "deals:read", status: "available", keywords: ["negócios", "deals"] },
+          { href: "/crm/atividades", label: "Atividades", icon: CalendarCheck, permission: "activities:read", status: "available", keywords: ["tarefas", "ligações", "reuniões", "follow-up"] },
         ],
       },
     ],
@@ -93,6 +115,7 @@ export const NAV_MODULES: NavModule[] = [
           {
             href: "/agentes",
             label: "Minhas agentes",
+            icon: Bot,
             permission: "org_agents:read",
             status: "available",
             keywords: ["ia", "agentes", "contratadas", "versões"],
@@ -109,8 +132,8 @@ export const NAV_MODULES: NavModule[] = [
     groups: [
       {
         items: [
-          { href: "/suporte", label: "Chamados", permission: "support:read", status: "available", keywords: ["tickets", "sla", "atendimento", "ajuda"] },
-          { href: "/suporte/novo", label: "Abrir chamado", permission: "support:create", status: "available", keywords: ["novo chamado", "ajuda"] },
+          { href: "/suporte", label: "Chamados", icon: LifeBuoy, permission: "support:read", status: "available", keywords: ["tickets", "sla", "atendimento", "ajuda"] },
+          { href: "/suporte/novo", label: "Abrir chamado", icon: MessageSquarePlus, permission: "support:create", status: "available", keywords: ["novo chamado", "ajuda"] },
         ],
       },
     ],
@@ -123,9 +146,9 @@ export const NAV_MODULES: NavModule[] = [
     groups: [
       {
         items: [
-          { href: "/ia", label: "Chat das agentes", permission: "ai_chat:use", status: "available", keywords: ["chat", "editar agente", "configurar"] },
-          { href: "/ia/conhecimento", label: "Base de conhecimento", permission: "knowledge:manage", status: "available", keywords: ["llm", "conhecimento", "faq", "empresa"] },
-          { href: "/ia/creditos", label: "Créditos", permission: "credits:read", status: "available", keywords: ["saldo", "comprar", "pacotes", "extrato"] },
+          { href: "/ia", label: "Chat das agentes", icon: MessagesSquare, permission: "ai_chat:use", status: "available", keywords: ["chat", "editar agente", "configurar"] },
+          { href: "/ia/conhecimento", label: "Base de conhecimento", icon: BookOpen, permission: "knowledge:manage", status: "available", keywords: ["llm", "conhecimento", "faq", "empresa"] },
+          { href: "/ia/creditos", label: "Créditos", icon: Coins, permission: "credits:read", status: "available", keywords: ["saldo", "comprar", "pacotes", "extrato"] },
         ],
       },
     ],
@@ -138,7 +161,7 @@ export const NAV_MODULES: NavModule[] = [
     groups: [
       {
         items: [
-          { href: "/whatsapp", label: "Canal", permission: "whatsapp:read", status: "available", keywords: ["whatsapp", "número", "conexão"] },
+          { href: "/whatsapp", label: "Canal", icon: MessageCircle, permission: "whatsapp:read", status: "available", keywords: ["whatsapp", "número", "conexão"] },
         ],
       },
     ],
@@ -152,25 +175,25 @@ export const NAV_MODULES: NavModule[] = [
       {
         label: "Plataforma",
         items: [
-          { href: "/admin/clientes", label: "Empresas clientes", permission: "platform_orgs:manage", status: "available", keywords: ["clientes", "microempresas", "cadastro", "contratar"] },
-          { href: "/admin/creditos", label: "Créditos e pacotes", permission: "platform_credits:manage", status: "available", keywords: ["pedidos", "pagamento", "pacotes", "cobrança"] },
-          { href: "/admin/agentes", label: "Catálogo de agentes", permission: "agents:read", status: "available", keywords: ["cofre", "cerebro", "jaqueline", "luzia", "celeste", "tati", "karen", "thamires", "carla"] },
-          { href: "/admin/agentes/integracoes", label: "Integrações", permission: "agents:read", status: "available", keywords: ["api", "conexões", "métricas"] },
+          { href: "/admin/clientes", label: "Empresas clientes", icon: Building2, permission: "platform_orgs:manage", status: "available", keywords: ["clientes", "microempresas", "cadastro", "contratar"] },
+          { href: "/admin/creditos", label: "Créditos e pacotes", icon: Wallet, permission: "platform_credits:manage", status: "available", keywords: ["pedidos", "pagamento", "pacotes", "cobrança"] },
+          { href: "/admin/agentes", label: "Catálogo de agentes", icon: LibraryBig, permission: "agents:read", status: "available", keywords: ["cofre", "cerebro", "jaqueline", "luzia", "celeste", "tati", "karen", "thamires", "carla"] },
+          { href: "/admin/agentes/integracoes", label: "Integrações", icon: Plug, permission: "agents:read", status: "available", keywords: ["api", "conexões", "métricas"] },
         ],
       },
       {
         label: "Equipe Azul",
         items: [
-          { href: "/equipe/usuarios", label: "Usuários", permission: "users:read", status: "available", keywords: ["pessoas", "acessos", "colaboradores"] },
-          { href: "/equipe/funcoes", label: "Funções e permissões", permission: "roles:read", status: "available", keywords: ["rbac", "perfis", "papéis"] },
+          { href: "/equipe/usuarios", label: "Usuários", icon: Users, permission: "users:read", status: "available", keywords: ["pessoas", "acessos", "colaboradores"] },
+          { href: "/equipe/funcoes", label: "Funções e permissões", icon: KeyRound, permission: "roles:read", status: "available", keywords: ["rbac", "perfis", "papéis"] },
         ],
       },
       {
         label: "Configurações",
         items: [
-          { href: "/configuracoes/empresa", label: "Empresa", permission: "settings:read", status: "available", keywords: ["dados", "cnpj"] },
-          { href: "/configuracoes/crm", label: "CRM", permission: "crm_settings:manage", status: "available", keywords: ["origens", "segmentos", "etapas", "funil"] },
-          { href: "/configuracoes/auditoria", label: "Auditoria", permission: "audit:read", status: "available", keywords: ["logs", "histórico", "lgpd"] },
+          { href: "/configuracoes/empresa", label: "Empresa", icon: Building2, permission: "settings:read", status: "available", keywords: ["dados", "cnpj"] },
+          { href: "/configuracoes/crm", label: "CRM", icon: SlidersHorizontal, permission: "crm_settings:manage", status: "available", keywords: ["origens", "segmentos", "etapas", "funil"] },
+          { href: "/configuracoes/auditoria", label: "Auditoria", icon: History, permission: "audit:read", status: "available", keywords: ["logs", "histórico", "lgpd"] },
         ],
       },
     ],

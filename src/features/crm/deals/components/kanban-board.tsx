@@ -27,6 +27,8 @@ import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FormField } from "@/components/ui/form-field";
 import { Textarea } from "@/components/ui/input";
+import { Avatar } from "@/components/ui/misc";
+import { Tooltip } from "@/components/ui/tooltip";
 import { formatCode, formatCurrency, formatDateOnly } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { stageDotClass } from "../../shared/labels";
@@ -38,6 +40,8 @@ export type KanbanDeal = {
   title: string;
   value: number;
   expectedCloseDate: string | null;
+  /** Quando a oportunidade entrou na etapa atual (ISO). */
+  stageEnteredAt: string;
   client: { id: string; name: string } | null;
   lead: { id: string; name: string } | null;
   owner: { id: string; name: string } | null;
@@ -47,6 +51,8 @@ export type KanbanColumn = {
   id: string;
   name: string;
   kind: "OPEN" | "WON" | "LOST";
+  /** Probabilidade de fechamento da etapa (0–100). */
+  probability: number;
   color: string | null;
   deals: KanbanDeal[];
 };
@@ -57,45 +63,83 @@ type PendingMove = { dealId: string; stageId: string; afterId: string | null; be
 const buildItems = (columns: KanbanColumn[]): Items => Object.fromEntries(columns.map((column) => [column.id, column.deals.map((deal) => deal.id)]));
 const buildDeals = (columns: KanbanColumn[]) => new Map(columns.flatMap((column) => column.deals.map((deal) => [deal.id, deal] as const)));
 
+const DAY_MS = 86_400_000;
+const shortDate = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", timeZone: "UTC" });
+/** "2026-01-21" → "21 de jan" (data sem horário, mostrada como está). */
+const formatShortDate = (value: string) => shortDate.format(new Date(value)).replace(".", "");
+
+/** Cores dos avatares de responsável: cada pessoa fica sempre com a mesma. */
+const OWNER_TONES = [
+  "bg-warning-soft text-warning ring-warning/40",
+  "bg-success-soft text-success ring-success/40",
+  "bg-info-soft text-info ring-info/40",
+  "bg-danger-soft text-danger ring-danger/40",
+  "bg-gold-soft text-gold ring-gold-mark/40",
+];
+function ownerTone(id: string): string {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return OWNER_TONES[hash % OWNER_TONES.length] ?? OWNER_TONES[0]!;
+}
+
 /**
  * `withActions` reserva espaço à direita do título para os botões "Mover para" e
  * "Arrastar", que ficam sobrepostos ao cartão (posição absoluta) — sem isso, títulos
  * longos passam por baixo dos botões.
+ * `now` vem do servidor, para "dias na etapa" sair igual no servidor e no navegador.
  */
-function DealCardView({ deal, dragging = false, withActions = false }: { deal: KanbanDeal; dragging?: boolean; withActions?: boolean }) {
+function DealCardView({ deal, now, dragging = false, withActions = false }: { deal: KanbanDeal; now: number; dragging?: boolean; withActions?: boolean }) {
   const counterpart = deal.client?.name ?? deal.lead?.name;
+  const daysInStage = Math.floor((now - new Date(deal.stageEnteredAt).getTime()) / DAY_MS);
   return (
-    <div className={cn("rounded-control border border-line bg-panel p-3 shadow-xs", dragging && "shadow-pop ring-1 ring-gold-mark")}>
-      <Link href={`/crm/oportunidades/${deal.id}`} className={cn("block text-sm font-medium text-ink hover:underline", withActions && "pr-16")}
+    <div className={cn("rounded-xl border border-line bg-raised p-3.5 shadow-xs", dragging && "shadow-pop ring-1 ring-gold-mark")}>
+      <p className={cn("truncate text-xs text-ink-3", withActions && "pr-16")}>
+        {formatCode("OP", deal.number)}
+        {deal.lead && !deal.client ? " · lead" : ""}
+      </p>
+      <Link href={`/crm/oportunidades/${deal.id}`} className={cn("mt-1 block text-[15px] leading-snug font-bold tracking-[-0.01em] text-ink hover:underline", withActions && "pr-6")}
         draggable={false}>
         {deal.title}
       </Link>
-      <p className="mt-0.5 truncate text-xs text-ink-3">
-        {formatCode("OP", deal.number)}
-        {counterpart ? ` · ${counterpart}` : ""}
-        {deal.lead && !deal.client ? " (lead)" : ""}
-      </p>
-      <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-ink tabular-nums">{formatCurrency(deal.value)}</span>
-        <span className="truncate text-ink-3">{deal.owner?.name ?? "Sem responsável"}</span>
+      {counterpart ? <p className="mt-1 truncate text-sm text-ink-3">{counterpart}</p> : null}
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <span className="text-base font-bold tracking-[-0.01em] text-ink tabular-nums">{formatCurrency(deal.value)}</span>
+        {deal.owner ? (
+          <Tooltip content={deal.owner.name}>
+            <span className="inline-flex" aria-label={`Responsável: ${deal.owner.name}`}>
+              <Avatar name={deal.owner.name} className={cn("size-7 text-[10px]", ownerTone(deal.owner.id))} />
+            </span>
+          </Tooltip>
+        ) : (
+          <span className="text-xs text-ink-3">Sem responsável</span>
+        )}
       </div>
-      {deal.expectedCloseDate ? (
-        <p className="mt-1 inline-flex items-center gap-1 text-xs text-ink-3">
-          <CalendarDays className="size-3" aria-hidden /> Previsão {formatDateOnly(deal.expectedCloseDate)}
-        </p>
-      ) : null}
+      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line-soft pt-2.5 text-xs text-ink-3">
+        {deal.expectedCloseDate ? (
+          <span className="inline-flex items-center gap-1.5" title={`Previsão de fechamento: ${formatDateOnly(deal.expectedCloseDate)}`}>
+            <CalendarDays className="size-3.5" aria-hidden /> {formatShortDate(deal.expectedCloseDate)}
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays className="size-3.5" aria-hidden /> Sem previsão
+          </span>
+        )}
+        {daysInStage >= 1 ? <span>{daysInStage === 1 ? "1 dia na etapa" : `${daysInStage} dias na etapa`}</span> : <span>Entrou hoje</span>}
+      </p>
     </div>
   );
 }
 
 function SortableDealCard({
   deal,
+  now,
   canMove,
   columns,
   currentStageId,
   onMoveTo,
 }: {
   deal: KanbanDeal;
+  now: number;
   canMove: boolean;
   columns: KanbanColumn[];
   currentStageId: string;
@@ -108,9 +152,9 @@ function SortableDealCard({
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn("group relative motion-reduce:transition-none", isDragging && "opacity-40")}
     >
-      <DealCardView deal={deal} withActions={canMove} />
+      <DealCardView deal={deal} now={now} withActions={canMove} />
       {canMove ? (
-        <div className="absolute top-2 right-2 flex items-center gap-0.5">
+        <div className="absolute top-2 right-2 flex items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="icon-sm" variant="ghost" aria-label={`Mover "${deal.title}" para outra etapa`}>
@@ -152,7 +196,7 @@ function ColumnBody({ column, children }: { column: KanbanColumn; children: Reac
       ref={setNodeRef}
       aria-label={`Oportunidades em ${column.name}`}
       className={cn(
-        "flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto p-2 transition-colors motion-reduce:transition-none",
+        "flex min-h-24 flex-1 flex-col gap-2.5 overflow-y-auto p-2.5 transition-colors motion-reduce:transition-none",
         isOver && "bg-gold-soft/60",
       )}
     >
@@ -161,7 +205,7 @@ function ColumnBody({ column, children }: { column: KanbanColumn; children: Reac
   );
 }
 
-export function KanbanBoard({ columns, canMove, closedDays }: { columns: KanbanColumn[]; canMove: boolean; closedDays: number }) {
+export function KanbanBoard({ columns, canMove, closedDays, now }: { columns: KanbanColumn[]; canMove: boolean; closedDays: number; now: number }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   // Estado local derivado das colunas do servidor; ressincroniza quando novas colunas chegam (router.refresh).
@@ -323,7 +367,7 @@ export function KanbanBoard({ columns, canMove, closedDays }: { columns: KanbanC
           },
         }}
       >
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="flex gap-4 overflow-x-auto pb-2">
           {columns.map((column) => {
             const ids = items[column.id] ?? [];
             const total = ids.reduce((sum, id) => sum + (deals.get(id)?.value ?? 0), 0);
@@ -331,28 +375,37 @@ export function KanbanBoard({ columns, canMove, closedDays }: { columns: KanbanC
               <section
                 key={column.id}
                 aria-labelledby={`coluna-${column.id}`}
-                className="flex max-h-[calc(100dvh-13rem)] w-72 shrink-0 flex-col rounded-surface border border-line bg-panel-2"
+                className="flex max-h-[calc(100dvh-14rem)] w-[284px] shrink-0 flex-col rounded-surface border border-line bg-panel-2"
               >
-                <header className="border-b border-line-soft px-3 py-2.5">
-                  <h2 id={`coluna-${column.id}`} className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <header className="px-3.5 pt-3.5 pb-2">
+                  <h2 id={`coluna-${column.id}`} className="flex items-center gap-2 text-[15px] font-bold tracking-[-0.01em] text-ink">
                     <span aria-hidden className={cn("size-2 shrink-0 rounded-full", stageDotClass(column.color))} />
                     <span className="truncate">{column.name}</span>
-                    <span className="ml-auto rounded-full bg-panel px-1.5 text-xs font-medium text-ink-2 tabular-nums">{ids.length}</span>
+                    <span className="ml-auto inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-raised text-xs font-medium text-ink-2 tabular-nums ring-1 ring-line">
+                      {ids.length}
+                    </span>
                   </h2>
-                  <p className="mt-0.5 text-xs text-ink-3 tabular-nums">
-                    {formatCurrency(total)}
-                    {column.kind !== "OPEN" ? ` · últimos ${closedDays} dias` : ""}
+                  <p className="mt-1.5 flex items-center justify-between gap-2 text-[13px] text-ink-3 tabular-nums">
+                    <span>{formatCurrency(total)}</span>
+                    <span>{column.kind === "OPEN" ? `${column.probability}%` : `últimos ${closedDays} dias`}</span>
                   </p>
+                  {/* Linha da etapa: preenchida até a probabilidade de fechamento. */}
+                  <div aria-hidden className="mt-2.5 h-0.5 overflow-hidden rounded-full bg-line">
+                    <div
+                      className={cn("h-full rounded-full", stageDotClass(column.color))}
+                      style={{ width: `${column.kind === "OPEN" ? Math.max(column.probability, 4) : 100}%` }}
+                    />
+                  </div>
                 </header>
                 <SortableContext id={column.id} items={ids} strategy={verticalListSortingStrategy}>
                   <ColumnBody column={column}>
                     {ids.length === 0 ? (
-                      <li className="rounded-control border border-dashed border-line px-3 py-4 text-center text-xs text-ink-3">Nenhuma oportunidade</li>
+                      <li className="rounded-xl border border-dashed border-line px-3 py-5 text-center text-xs text-ink-3">Nenhuma oportunidade</li>
                     ) : null}
                     {ids.map((id) => {
                       const deal = deals.get(id);
                       return deal ? (
-                        <SortableDealCard key={id} deal={deal} canMove={canMove} columns={columns} currentStageId={column.id} onMoveTo={moveTo} />
+                        <SortableDealCard key={id} deal={deal} now={now} canMove={canMove} columns={columns} currentStageId={column.id} onMoveTo={moveTo} />
                       ) : null;
                     })}
                   </ColumnBody>
@@ -361,7 +414,7 @@ export function KanbanBoard({ columns, canMove, closedDays }: { columns: KanbanC
             );
           })}
         </div>
-        <DragOverlay dropAnimation={null}>{activeDeal ? <DealCardView deal={activeDeal} dragging withActions /> : null}</DragOverlay>
+        <DragOverlay dropAnimation={null}>{activeDeal ? <DealCardView deal={activeDeal} now={now} dragging withActions /> : null}</DragOverlay>
       </DndContext>
 
       <Dialog open={pendingLoss !== null} onOpenChange={(open) => !open && cancelLoss()}>

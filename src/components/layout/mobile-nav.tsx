@@ -55,7 +55,7 @@ export function MobileNav({ modules }: { modules: NavModule[] }) {
                     {navModule.label}
                   </button>
                   {isExpanded ? (
-                    <div className="py-2 pl-8">
+                    <div className="py-2 pl-4">
                       <NavLinks navModule={navModule} onNavigate={() => setOpen(false)} />
                     </div>
                   ) : null}
