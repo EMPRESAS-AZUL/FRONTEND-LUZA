@@ -389,13 +389,6 @@ export function KanbanBoard({ columns, canMove, closedDays, now }: { columns: Ka
                     <span>{formatCurrency(total)}</span>
                     <span>{column.kind === "OPEN" ? `${column.probability}%` : `últimos ${closedDays} dias`}</span>
                   </p>
-                  {/* Linha da etapa: preenchida até a probabilidade de fechamento. */}
-                  <div aria-hidden className="mt-2.5 h-0.5 overflow-hidden rounded-full bg-field">
-                    <div
-                      className={cn("h-full rounded-full", stageDotClass(column.color))}
-                      style={{ width: `${column.kind === "OPEN" ? Math.max(column.probability, 4) : 100}%` }}
-                    />
-                  </div>
                 </header>
                 <SortableContext id={column.id} items={ids} strategy={verticalListSortingStrategy}>
                   <ColumnBody column={column}>
